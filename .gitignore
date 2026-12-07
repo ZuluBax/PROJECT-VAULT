@@ -1,0 +1,29 @@
+# Build output and per-PC files
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Secrets: signing keys and their passwords must NEVER be committed (threat model R22)
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+.env
+PRIVATE_NOTES.md
+
+# Real vault or backup files from testing
+*.pv
+*.pvbak

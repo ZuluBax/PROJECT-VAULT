@@ -1,0 +1,25 @@
+# Project Vault: instructions for Claude
+
+Offline Android TOTP authenticator (Kotlin, Jetpack Compose, min API 29). Personal use first.
+
+Code lives at ~/Projects/ProjectVault (NOT Google Drive); GitHub ZuluBax/PROJECT-VAULT is PUBLIC.
+Commit as ZuluBax <29615490+ZuluBax@users.noreply.github.com>; no personal data in commits.
+
+Commands (JAVA_HOME=~/Applications/android-studio/jbr):
+- Build + checks: `./gradlew assembleDebug assembleRelease lint test`
+- On-device tests: `./gradlew :app:connectedDebugAndroidTest` (emulators pv_api29 / pv_api37; start with `-gpu guest`)
+- New permission? Add it to `allowedPermissions` in app/build.gradle.kts ONLY with an approved reason.
+- Changed a dependency? Regenerate gradle/verification-metadata.xml (see README).
+
+Read first: `docs/DEVELOPMENT_STATUS.md` ("Where we left off"), then `docs/ARCHITECTURE.md`
+and `docs/THREAT_MODEL.md`. The full requirements are in `docs/PROJECT_SPEC.md` (§15 = rules for Claude).
+
+Hard rules (from the spec, never break):
+- No hand-rolled crypto; no swapping algorithms without approval (AES-256-GCM, Argon2id, Keystore, RFC 6238).
+- No INTERNET permission, cloud, analytics, ads or crash-reporting SDKs.
+- Never log or write plaintext secrets, QR contents or passwords.
+- Never touch the password slot when handling biometric problems.
+- Tests first for crypto, vault, TOTP and parser code. Never weaken or delete a test to pass.
+- New features outside the spec: explain, give the security impact, and ask first.
+- Signing keys never go in the repo or in Google Drive.
+- Load the `secure-by-default` skill for security work; results go in `docs/SECURITY.md`.
