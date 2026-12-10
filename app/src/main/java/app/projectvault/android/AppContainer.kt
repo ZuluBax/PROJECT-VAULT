@@ -1,16 +1,45 @@
 package app.projectvault.android
 
 import android.app.Application
-import app.projectvault.android.data.AccountRepository
-import app.projectvault.android.data.InMemoryAccountRepository
+import android.content.Context
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import app.projectvault.android.data.AppPreferences
+import app.projectvault.android.data.UnlockThrottle
+import app.projectvault.android.data.VaultController
+import app.projectvault.android.keystore.BiometricKeys
+import app.projectvault.android.vault.VaultManager
+import app.projectvault.android.vault.VaultStore
+import java.io.File
+import kotlinx.coroutines.MainScope
 
 /** Manual dependency injection (ADR 0003): every shared object is created here, once. */
-class AppContainer {
-    val accounts: AccountRepository = InMemoryAccountRepository()
+class AppContainer(context: Context) {
+    val preferences = AppPreferences(context)
+    /** noBackupFilesDir: Android never includes it in cloud backup or device transfer (threat model R13). */
+    val vaultDirectory = File(context.noBackupFilesDir, "vault")
+    val vault = VaultController(
+        manager = VaultManager(VaultStore(vaultDirectory)),
+        keys = BiometricKeys(),
+        throttle = UnlockThrottle(preferences.throttleStore) { System.currentTimeMillis() },
+        prefs = preferences,
+        appScope = MainScope(),
+    )
     /** The device clock (spec §5: no network time). A function so tests can supply a fixed time. */
     val clock: () -> Long = { System.currentTimeMillis() / 1000 }
 }
 
 class ProjectVaultApplication : Application() {
-    val container: AppContainer by lazy { AppContainer() }
+    val container: AppContainer by lazy { AppContainer(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Whole-app foreground/background, not per screen: rotating the phone or opening the
+        // camera-permission dialog must not lock the vault.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) = container.vault.onAppForeground()
+            override fun onStop(owner: LifecycleOwner) = container.vault.onAppBackground()
+        })
+    }
 }

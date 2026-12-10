@@ -16,18 +16,20 @@ import app.projectvault.android.totp.TotpParameters
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ManualEntryFlowTest {
+    private val compose = createAndroidComposeRule<MainActivity>()
+
     @get:Rule
-    val rule = createAndroidComposeRule<MainActivity>()
+    val rules: RuleChain = RuleChain.outerRule(VaultStateRule(VaultStateRule.Start.UNLOCKED)).around(compose)
+    private val rule get() = compose
 
     private val secret = "JBSWY3DPEHPK3PXP"
 
     private fun openManualEntry() {
-        rule.onNodeWithText("Continue").performClick()
-        rule.onNodeWithText("Open vault (placeholder)").performClick()
         rule.onNodeWithText("Add account").performClick()
         rule.onNodeWithText("Enter setup key manually").performClick()
     }
@@ -44,6 +46,7 @@ class ManualEntryFlowTest {
         rule.onNodeWithText("Flow Test Co").assertIsDisplayed()
         assertTrue(rule.onAllNodes(hasText(secret, substring = true)).fetchSemanticsNodes().isEmpty())
         rule.onNodeWithText("Save account").performClick()
+        rule.waitForText("Accounts")
 
         // Dashboard: code hidden by default.
         rule.onNodeWithText("Flow Test Co").assertIsDisplayed()

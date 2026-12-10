@@ -28,6 +28,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +61,7 @@ fun QrScannerScreen(repository: AccountRepository, onSaved: () -> Unit, onManual
     }
     var found by remember { mutableStateOf<ProvisioningData?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -67,7 +70,7 @@ fun QrScannerScreen(repository: AccountRepository, onSaved: () -> Unit, onManual
             when {
                 data != null -> AccountPreviewCard(
                     data,
-                    onSave = { repository.add(data); found = null; onSaved() },
+                    onSave = { scope.launch { repository.add(data); found = null; onSaved() } },
                     onCancel = { found = null; problem = null },
                 )
                 !hasPermission -> {

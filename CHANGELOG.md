@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (unreleased): Phase 4, unlock, biometrics and auto-lock
+- Setup flow: welcome, master password (12+ characters, typed twice), no-recovery warning that must be acknowledged, optional fingerprint/face unlock.
+- Accounts are now saved in the encrypted vault (replaces the Phase 2 in-memory list).
+- Unlock with password or strong biometrics (Android Keystore key in StrongBox on Pixel, fingerprint needed for every use, destroyed by new enrolments). Dead biometric keys are cleaned up after a password unlock.
+- Wrong-password throttling; auto-lock (immediately / 30 s / 1 min / 5 min; default immediately); Lock button.
+- Security centre: turn biometrics on (needs the password) or off, change master password, auto-lock choice, lock now.
+- Security fix during development: the vault body now authenticates the entire header.
+
 ## 0.3.0 (unreleased): Phase 3, encryption engine
 - `:core:crypto`: Argon2id (Bouncy Castle 1.87, 64 MiB / 2 passes, benchmarked on a Pixel 8 Pro), AES-256-GCM with a fresh random nonce per encryption, NFC password encoding.
 - `:core:vault`: encrypted vault file (password slot wrapping a random vault key, room for a biometric slot), binary account list, atomic + verified writes, change password, wipe on lock, 12-character password rule.

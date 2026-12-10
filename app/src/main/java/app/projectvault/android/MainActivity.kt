@@ -3,17 +3,18 @@ package app.projectvault.android
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import app.projectvault.android.ui.ProjectVaultNavHost
+import app.projectvault.android.ui.ProjectVaultApp
 import app.projectvault.android.ui.theme.ProjectVaultTheme
 
 /**
  * The app's only activity. Every screen is a Compose destination inside it, so the screenshot
- * protection below covers the whole app (threat model R8).
+ * protection below covers the whole app (threat model R8). A FragmentActivity because the system
+ * biometric prompt (androidx.biometric) needs one.
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // FLAG_SECURE must be set before any content is drawn: it blocks screenshots, screen
         // recording, casting and the recent-apps preview.
@@ -25,7 +26,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ProjectVaultTheme {
-                ProjectVaultNavHost()
+                ProjectVaultApp((application as ProjectVaultApplication).container)
             }
         }
     }

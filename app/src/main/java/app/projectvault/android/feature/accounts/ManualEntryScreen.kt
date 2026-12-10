@@ -42,7 +42,7 @@ fun ManualEntryScreen(viewModel: ManualEntryViewModel, onSaved: () -> Unit, onBa
         ) {
             Text("Enter setup key", style = MaterialTheme.typography.headlineMedium)
             if (preview != null) {
-                AccountPreviewCard(preview, onSave = { viewModel.save(); onSaved() }, onCancel = viewModel::editAgain)
+                AccountPreviewCard(preview, onSave = { viewModel.save(onSaved) }, onCancel = viewModel::editAgain)
                 return@Column
             }
             val errors = viewModel.errors

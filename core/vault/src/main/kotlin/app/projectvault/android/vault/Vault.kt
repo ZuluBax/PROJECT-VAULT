@@ -8,13 +8,31 @@ import app.projectvault.android.crypto.CryptoRandom
 import app.projectvault.android.crypto.KdfOutOfMemoryException
 import app.projectvault.android.crypto.KdfParametersRejectedException
 import app.projectvault.android.crypto.PasswordEncoding
+import app.projectvault.android.crypto.Sealed
 import app.projectvault.android.totp.ProvisioningData
 import app.projectvault.android.totp.TotpParameters
 import java.security.MessageDigest
 import java.util.UUID
 
+/** IV + ciphertext produced by the Android Keystore (which always chooses the IV itself). */
+class EncryptedKey(val iv: ByteArray, val ciphertext: ByteArray)
+
+/** Encrypts the vault key with the biometric Keystore key, after BiometricPrompt authorised the cipher. */
+fun interface BiometricEncryptor { fun encrypt(plaintext: ByteArray, aad: ByteArray): EncryptedKey }
+
+/** Decrypts with a cipher that BiometricPrompt already authorised and that was initialised with [BiometricSlotInfo.iv]. */
+fun interface BiometricDecryptor { fun decrypt(ciphertext: ByteArray, aad: ByteArray): ByteArray }
+
+/** What the app needs before showing the fingerprint prompt: which Keystore key, and the IV to set up its cipher. */
+class BiometricSlotInfo(val keyAlias: String, val iv: ByteArray)
+
+/** The biometric slot couldn't be used: key invalidated or deleted, or the slot was altered. The password still works. */
+class BiometricSlotFailedException : VaultException("biometric unlock unavailable")
+
 /** Creates and opens the vault (envelope encryption, ADR 0001). One instance per app. */
-class VaultManager(private val store: VaultStore, private val kdfParams: Argon2Params = Argon2Params.DEFAULT) {
+class VaultManager internal constructor(private val store: VaultStore, private val kdfParams: Argon2Params) {
+    /** The app's constructor: always the production Argon2 settings. (Tests in this module may pass cheaper ones.) */
+    constructor(store: VaultStore) : this(store, Argon2Params.DEFAULT)
 
     fun exists(): Boolean = store.exists()
 
@@ -27,11 +45,33 @@ class VaultManager(private val store: VaultStore, private val kdfParams: Argon2P
         try {
             val slot = PasswordSlots.create(dek, password, kdfParams, vaultId)
             val session = VaultSession(store, kdfParams, vaultId, slot, null, dek.copyOf(), mutableListOf())
-            session.save(session.accountsInternal, slot, checkPassword = password)
+            session.save(session.accountsInternal, slot, null, checkPassword = password)
             return session
         } finally {
             dek.fill(0)
         }
+    }
+
+    /** Null if there is no vault or biometrics aren't set up. Reading it needs no password: the header is public. */
+    fun biometricSlot(): BiometricSlotInfo? {
+        if (!store.exists()) return null
+        val slot = VaultFormat.decode(store.read()).biometricSlot ?: return null
+        return BiometricSlotInfo(slot.keyAlias, slot.wrappedDek.nonce.copyOf())
+    }
+
+    fun unlockWithBiometric(decryptor: BiometricDecryptor): VaultSession {
+        if (!store.exists()) throw NoVaultException()
+        store.discardLeftovers()
+        val file = VaultFormat.decode(store.read())
+        val slot = file.biometricSlot ?: throw BiometricSlotFailedException()
+        val dek = try {
+            decryptor.decrypt(slot.wrappedDek.ciphertext, VaultFormat.biometricSlotAad(file.vaultId, slot.keyAlias))
+        } catch (_: java.security.GeneralSecurityException) {
+            // Keystore key invalidated/deleted, or the slot was altered: GCM refuses either way.
+            throw BiometricSlotFailedException()
+        }
+        if (dek.size != AesGcm.KEY_LENGTH) { dek.fill(0); throw BiometricSlotFailedException() }
+        return openSession(file, dek)
     }
 
     fun unlock(password: CharSequence): VaultSession {
@@ -39,8 +79,13 @@ class VaultManager(private val store: VaultStore, private val kdfParams: Argon2P
         store.discardLeftovers()
         val file = VaultFormat.decode(store.read())
         val dek = PasswordSlots.unwrap(file.passwordSlot, password, file.vaultId)
+        return openSession(file, dek)
+    }
+
+    /** Decrypts and checks the body with an already-recovered DEK. Takes ownership of [dek]. */
+    private fun openSession(file: VaultFile, dek: ByteArray): VaultSession {
         val plaintext = try {
-            AesGcm.open(dek, file.body.nonce, file.body.ciphertext, VaultFormat.bodyAad(file.vaultId))
+            AesGcm.open(dek, file.body.nonce, file.body.ciphertext, file.header())
         } catch (_: AuthenticationFailedException) {
             dek.fill(0)
             throw VaultCorruptedException("body failed authentication")
@@ -105,7 +150,7 @@ class VaultSession internal constructor(
     private val kdfParams: Argon2Params,
     private val vaultId: ByteArray,
     private var passwordSlot: PasswordSlot,
-    private val biometricSlot: BiometricSlot?,
+    private var biometricSlot: BiometricSlot?,
     private val dek: ByteArray,
     internal val accountsInternal: MutableList<Account>,
 ) : AutoCloseable {
@@ -126,7 +171,7 @@ class VaultSession internal constructor(
         } finally {
             secret.fill(0)
         }
-        save(accountsInternal + account, passwordSlot)
+        save(accountsInternal + account, passwordSlot, biometricSlot)
         accountsInternal += account
         return account
     }
@@ -136,10 +181,17 @@ class VaultSession internal constructor(
     fun remove(accountId: String): Boolean {
         checkOpen()
         val target = accountsInternal.firstOrNull { it.id == accountId } ?: return false
-        save(accountsInternal - target, passwordSlot)
+        save(accountsInternal - target, passwordSlot, biometricSlot)
         accountsInternal -= target
         target.totp.wipe()
         return true
+    }
+
+    /** Re-checks the master password, e.g. before turning on biometric unlock. Throws [WrongPasswordException]. */
+    fun verifyPassword(password: CharSequence) {
+        val slot: PasswordSlot
+        synchronized(this) { checkOpen(); slot = passwordSlot }
+        PasswordSlots.unwrap(slot, password, vaultId).fill(0)
     }
 
     /** Spec §3.2: verify the current password, fresh salt, same DEK, new file checked before it replaces the old. */
@@ -150,8 +202,36 @@ class VaultSession internal constructor(
         // Proves the current password: a wrong one fails GCM authentication and throws WrongPasswordException.
         PasswordSlots.unwrap(passwordSlot, current, vaultId).fill(0)
         val newSlot = PasswordSlots.create(dek, new, kdfParams, vaultId)
-        save(accountsInternal, newSlot, checkPassword = new)
+        save(accountsInternal, newSlot, biometricSlot, checkPassword = new)
         passwordSlot = newSlot
+    }
+
+    val hasBiometric: Boolean @Synchronized get() = biometricSlot != null
+
+    /**
+     * Adds (or replaces) the biometric slot: a second copy of the DEK, encrypted by the Keystore key
+     * through a cipher BiometricPrompt has just authorised. The password slot is untouched.
+     */
+    @Synchronized
+    fun enableBiometric(keyAlias: String, encryptor: BiometricEncryptor) {
+        checkOpen()
+        require(keyAlias.isNotEmpty() && keyAlias.length <= 64) { "bad key alias" }
+        val encrypted = encryptor.encrypt(dek, VaultFormat.biometricSlotAad(vaultId, keyAlias))
+        require(encrypted.iv.size == AesGcm.NONCE_LENGTH && encrypted.ciphertext.size == AesGcm.KEY_LENGTH + AesGcm.TAG_LENGTH) {
+            "unexpected Keystore output"
+        }
+        val slot = BiometricSlot(keyAlias, Sealed(encrypted.iv, encrypted.ciphertext))
+        save(accountsInternal, passwordSlot, slot)
+        biometricSlot = slot
+    }
+
+    /** Removes only the biometric slot (turning it off, or recovering from an invalidated key). */
+    @Synchronized
+    fun disableBiometric() {
+        checkOpen()
+        if (biometricSlot == null) return
+        save(accountsInternal, passwordSlot, null)
+        biometricSlot = null
     }
 
     @Synchronized
@@ -168,17 +248,18 @@ class VaultSession internal constructor(
      * replaces the old one it is read back and fully checked: decodes, body decrypts, and (for a
      * new password) the new password really unlocks it.
      */
-    internal fun save(accounts: List<Account>, slot: PasswordSlot, checkPassword: CharSequence? = null) {
+    internal fun save(accounts: List<Account>, slot: PasswordSlot, bio: BiometricSlot?, checkPassword: CharSequence? = null) {
         val plaintext = VaultBody.encode(accounts)
+        val header = VaultFormat.encodeHeader(vaultId, slot, bio)
         val body = try {
-            AesGcm.seal(dek, plaintext, VaultFormat.bodyAad(vaultId))
+            AesGcm.seal(dek, plaintext, header) // the whole header is authenticated by the body
         } finally {
             plaintext.fill(0)
         }
-        val bytes = VaultFormat.encode(VaultFile(vaultId, slot, biometricSlot, body))
+        val bytes = VaultFormat.encode(VaultFile(vaultId, slot, bio, body))
         store.write(bytes) { written ->
             val file = VaultFormat.decode(written)
-            val opened = AesGcm.open(dek, file.body.nonce, file.body.ciphertext, VaultFormat.bodyAad(vaultId))
+            val opened = AesGcm.open(dek, file.body.nonce, file.body.ciphertext, file.header())
             val count = VaultBody.decode(opened).also { list -> list.forEach { it.totp.wipe() } }.size
             opened.fill(0)
             check(count == accounts.size) { "written vault did not match" }

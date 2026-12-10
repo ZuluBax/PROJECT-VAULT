@@ -7,7 +7,10 @@ import app.projectvault.android.crypto.Sealed
 internal class PasswordSlot(val params: Argon2Params, val salt: ByteArray, val wrappedDek: Sealed)
 /** Filled in by Phase 4 (Android Keystore). The format supports it now so it never has to change. */
 internal class BiometricSlot(val keyAlias: String, val wrappedDek: Sealed)
-internal class VaultFile(val vaultId: ByteArray, val passwordSlot: PasswordSlot, val biometricSlot: BiometricSlot?, val body: Sealed)
+internal class VaultFile(val vaultId: ByteArray, val passwordSlot: PasswordSlot, val biometricSlot: BiometricSlot?, val body: Sealed) {
+    /** The body's AAD. Re-encoded from the parsed fields; the parser is strict, so any altered byte changes it. */
+    fun header(): ByteArray = VaultFormat.encodeHeader(vaultId, passwordSlot, biometricSlot)
+}
 
 /**
  * The on-disk layout (ARCHITECTURE.md §3.1), big-endian:
@@ -17,8 +20,11 @@ internal class VaultFile(val vaultId: ByteArray, val passwordSlot: PasswordSlot,
  *   password (1):  u8 argonVersion(0x13) | u32 memoryKiB | u8 iterations | u8 parallelism | u8 saltLen | salt | nonce[12] | u16 len | wrapped DEK
  *   biometric (2): u8 aliasLen | alias | iv[12] | u16 len | wrapped DEK
  * ```
- * The header is readable but tamper-evident: every slot and the body are GCM-authenticated with
- * AAD that includes the vault id and format version ([slotAad], [bodyAad]).
+ * The header is readable but tamper-evident. Each slot's wrapped key is GCM-authenticated with AAD
+ * binding it to its slot type, vault id and version ([slotAad]). The body's AAD is the ENTIRE header
+ * ([encodeHeader]): changing any byte of any slot, even one not used for this unlock, fails the body
+ * check. (Found by the every-byte tamper test: with a smaller AAD, the password slot's settings could
+ * be silently broken while biometric unlock kept working.)
  */
 internal object VaultFormat {
     private val MAGIC = "PVLT".toByteArray(Charsets.US_ASCII)
@@ -29,27 +35,33 @@ internal object VaultFormat {
     private const val ARGON2_VERSION_13 = 0x13
     private const val WRAPPED_DEK_LENGTH = 32 + AesGcm.TAG_LENGTH
 
-    fun bodyAad(vaultId: ByteArray): ByteArray = ByteWriter().bytes(MAGIC).u16(FORMAT_VERSION).bytes(vaultId).toByteArray()
 
     fun slotAad(type: Int, vaultId: ByteArray): ByteArray =
         ByteWriter().bytes("PV-SLOT".toByteArray(Charsets.US_ASCII)).u8(type).u16(FORMAT_VERSION).bytes(vaultId).toByteArray()
 
     fun passwordSlotAad(vaultId: ByteArray) = slotAad(SLOT_PASSWORD, vaultId)
-    fun biometricSlotAad(vaultId: ByteArray) = slotAad(SLOT_BIOMETRIC, vaultId)
+    /** Includes the Keystore alias, which is stored in the clear: renaming it must break the slot. */
+    fun biometricSlotAad(vaultId: ByteArray, keyAlias: String) =
+        ByteWriter().bytes(slotAad(SLOT_BIOMETRIC, vaultId)).shortBytes(keyAlias.toByteArray(Charsets.UTF_8)).toByteArray()
 
-    fun encode(file: VaultFile): ByteArray {
-        val w = ByteWriter().bytes(MAGIC).u16(FORMAT_VERSION).bytes(file.vaultId)
-        w.u8(if (file.biometricSlot == null) 1 else 2)
-        val p = file.passwordSlot
+    fun encode(file: VaultFile): ByteArray =
+        ByteWriter().bytes(encodeHeader(file.vaultId, file.passwordSlot, file.biometricSlot))
+            .bytes(file.body.nonce).u32(file.body.ciphertext.size).bytes(file.body.ciphertext).toByteArray()
+
+    /** Everything before the body. Also the body's AAD. */
+    fun encodeHeader(vaultId: ByteArray, passwordSlot: PasswordSlot, biometricSlot: BiometricSlot?): ByteArray {
+        val w = ByteWriter().bytes(MAGIC).u16(FORMAT_VERSION).bytes(vaultId)
+        w.u8(if (biometricSlot == null) 1 else 2)
+        val p = passwordSlot
         val pw = ByteWriter().u8(ARGON2_VERSION_13).u32(p.params.memoryKiB).u8(p.params.iterations).u8(p.params.parallelism)
             .shortBytes(p.salt).bytes(p.wrappedDek.nonce).u16(p.wrappedDek.ciphertext.size).bytes(p.wrappedDek.ciphertext).toByteArray()
         w.u8(SLOT_PASSWORD).u32(pw.size).bytes(pw)
-        file.biometricSlot?.let { b ->
+        biometricSlot?.let { b ->
             val bw = ByteWriter().shortBytes(b.keyAlias.toByteArray(Charsets.UTF_8)).bytes(b.wrappedDek.nonce)
                 .u16(b.wrappedDek.ciphertext.size).bytes(b.wrappedDek.ciphertext).toByteArray()
             w.u8(SLOT_BIOMETRIC).u32(bw.size).bytes(bw)
         }
-        return w.bytes(file.body.nonce).u32(file.body.ciphertext.size).bytes(file.body.ciphertext).toByteArray()
+        return w.toByteArray()
     }
 
     fun decode(bytes: ByteArray): VaultFile {

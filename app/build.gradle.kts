@@ -56,6 +56,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.process) // app-wide "went to background" signal for auto-lock
+    implementation(libs.androidx.biometric)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
@@ -157,6 +159,7 @@ androidComponents {
             allowedPermissions.set(
                 setOf(
                     "android.permission.CAMERA", // QR scanning (spec §6), asked for only when the user taps "Scan"
+                    "android.permission.USE_BIOMETRIC", // fingerprint/face unlock (spec §2.3); a normal, no-prompt permission
                 ),
             )
             mainActivity.set("app.projectvault.android.MainActivity")

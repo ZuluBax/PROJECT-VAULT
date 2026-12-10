@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Every permission must also be on the allow-list in app/build.gradle.kts (manifest security check). -->
     <!-- CAMERA: QR scanning only (spec §6). Requested at runtime when the user taps "Scan QR code". -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Not required: phones without a camera can still install the app and use manual entry. -->
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <!-- USE_BIOMETRIC is added by androidx.biometric. The old USE_FINGERPRINT it also adds is only for
+         Android 9 and older, below our minimum (Android 10), so it is removed. -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
 
     <application
         android:name=".ProjectVaultApplication"

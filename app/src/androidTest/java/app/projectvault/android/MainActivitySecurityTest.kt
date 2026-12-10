@@ -8,13 +8,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class MainActivitySecurityTest {
 
+    private val compose = createAndroidComposeRule<MainActivity>()
+
     @get:Rule
-    val rule = createAndroidComposeRule<MainActivity>()
+    val rules: RuleChain = RuleChain.outerRule(VaultStateRule(VaultStateRule.Start.NO_VAULT)).around(compose)
+    private val rule get() = compose
 
     /** Threat model R8: screenshots, screen recording and recent-apps previews must be blocked. */
     @Test
@@ -25,7 +29,7 @@ class MainActivitySecurityTest {
     }
 
     @Test
-    fun appStartsOnWelcomeScreen() {
+    fun newInstallStartsOnWelcomeScreen() {
         rule.onNodeWithText("Welcome").assertIsDisplayed()
     }
 }

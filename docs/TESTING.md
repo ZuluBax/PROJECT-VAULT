@@ -9,6 +9,8 @@
 | On-device tests | `./gradlew :app:connectedDebugAndroidTest` | a running emulator or a connected phone |
 | Everything before a commit | `./gradlew assembleDebug assembleRelease lint test` | nothing |
 
+**Running on-device tests WIPES the debug app's vault on that device** (`VaultStateRule`). Never run them against real accounts.
+
 **Phone UI tests:** wake and unlock the phone just before running (`adb shell input keyevent KEYCODE_WAKEUP`). If the phone dozes mid-run, Compose tests fail with "No compose hierarchies found"; that's the phone, not the app.
 
 Argon2 benchmark (opt-in): `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.runBenchmarks=true -Pandroid.testInstrumentationRunnerArguments.class=app.projectvault.android.Argon2BenchmarkTest`, then `adb logcat -d -s PVBench`.
@@ -32,6 +34,10 @@ Emulators: `pv_api29` (Android 10, minimum) and `pv_api37` (Android 17). On this
 | R16 (interrupted writes) | Simulated crash before commit: old vault intact, memory matches disk, leftover temp cleaned | Done |
 | R17 (password change safety) | Wrong current password / too-short new / crash mid-change all leave the old password working; new file verified before replace | Done |
 | R24 (wipe on lock) | `closeWipesSecretsAndBlocksUse`: secrets zeroed, session refuses use | Done (JVM limits documented) |
+| R3 (in-app guessing) | `UnlockThrottleTest` (6 JVM tests); `UnlockTest.repeatedWrongPasswordsAreThrottled`: even the correct password is refused during the wait (mutation checked) | Done |
+| R6 (biometric strength) | `BiometricKeysTest` on the Pixel: Android reports auth required per use, strong biometrics only, invalidated by new enrolment, secure hardware (StrongBox), key not exportable, unusable without a scan (2 settings mutation-checked) | Done on Pixel; **Android 10 key path unverified** (emulator had no fingerprint, 5/5 skipped) |
+| R7 (biometric recovery) | `BiometricSlotTest` (JVM, software key stand-in): invalidated key leaves the password slot byte-identical; tampered alias rejected; password-slot tamper caught during biometric unlock (regression) | Done; real re-enrolment on phone = manual, optional |
+| R10 (auto-lock) | `AutoLockTest`: background → Locked, account names gone from screen, secret wiped, data survives (2 mutation checks) | Done |
 | R8 (codes hidden) | `ManualEntryFlowTest`: hidden by default, one at a time, hidden again after leaving the app (mutation checked: removing hide-on-leave fails the test) | Done for Phase 2 (timers in Phase 5) |
 | R11 (no secret in text output) | `TotpParametersTest.toStringNeverContainsSecret` (mutation checked) | Done |
 | R19 (malicious QR / otpauth) | `OtpAuthUriParserTest` (14 tests, incl. 5,000 random inputs), `ProvisioningValidatorTest`, `QrCodeDecoderTest` on device | Done |
@@ -53,3 +59,5 @@ Emulators: `pv_api29` (Android 10, minimum) and `pv_api37` (Android 17). On this
 - 2026-12-10 (Phase 3): unit tests **79/79** (crypto 14, totp 43, vault 22). Crypto references: RFC 9106 Argon2id tag (checked against rfc-editor.org text), NIST GCM cases 13/14, plus independent values from argon2-cffi 25.1.0 and Python cryptography 46.0.7 (OpenSSL).
   Mutation checks: 5/6 caught (fixed nonce, AAD without vault id/version, commit before crash point, memory-before-disk, no wipe on lock). The 6th was an unreachable password comparison: removed as dead code, because the slot unwrap already rejects a wrong password.
   On-device **9/9** on the Pixel 8 Pro (twice, after waking it) and on the Android 10 emulator, incl. a production-strength vault (Pixel: unlock 850 ms, create 2.2 s).
+- 2026-12-10 (Phase 4): unit tests **95/95** (totp 43, crypto 14, vault 32 incl. 9 biometric-slot, app throttle 6). Every-byte tamper test on a vault WITH a biometric slot found a real design gap (password slot not authenticated during biometric unlock), fixed by making the body's AAD the whole header, plus a regression test.
+  Keystore tests 5/5 on the Pixel (key in StrongBox). App on-device 13/13 (+1 opt-in benchmark skipped) on the Pixel and Android 10. Mutation checks: no-invalidation and 5-min/PIN key settings caught; auto-lock no-op caught; throttle pre-check and no-wipe-on-lock were NOT caught at first: tests strengthened, now caught. One mutant attempt was a compile error and its stale result was discarded.

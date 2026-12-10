@@ -1,0 +1,155 @@
+package app.projectvault.android.feature.securitysettings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import app.projectvault.android.data.AppPreferences
+import app.projectvault.android.data.AuthOutcome
+import app.projectvault.android.data.LockTimeout
+import app.projectvault.android.data.VaultController
+import app.projectvault.android.security.findFragmentActivity
+import app.projectvault.android.security.showBiometricPrompt
+import app.projectvault.android.security.strongBiometricsAvailable
+import app.projectvault.android.ui.components.PasswordField
+import app.projectvault.android.ui.components.message
+import kotlinx.coroutines.launch
+
+/** Spec §9 screen 6 (backup arrives in Phase 6). */
+@Composable
+fun SecurityCentreScreen(controller: VaultController, preferences: AppPreferences, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var biometricOn by remember { mutableStateOf(controller.biometricEnabled) }
+    var bioMessage by remember { mutableStateOf<String?>(null) }
+    var askPasswordForBio by remember { mutableStateOf(false) }
+    val bioPassword = remember { TextFieldState() }
+    val current = remember { TextFieldState() }
+    val newPw = remember { TextFieldState() }
+    val confirm = remember { TextFieldState() }
+    var pwMessage by remember { mutableStateOf<String?>(null) }
+    var working by remember { mutableStateOf(false) }
+    var timeout by remember { mutableStateOf(preferences.lockTimeout) }
+
+    Scaffold { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("Security", style = MaterialTheme.typography.headlineMedium)
+
+            // ---- Biometric unlock
+            Text("Fingerprint / face unlock", style = MaterialTheme.typography.titleMedium)
+            when {
+                !strongBiometricsAvailable(context) && !biometricOn ->
+                    Text("Not available: set up a fingerprint (or Class 3 face unlock) in your phone's settings first.")
+                biometricOn -> {
+                    val where = controller.biometricKeyDescription()?.strongBox?.let { if (it) "StrongBox security chip" else "secure hardware (TEE)" } ?: "secure hardware"
+                    Text("On. The key is stored in your phone's $where and needs your fingerprint every time.")
+                    OutlinedButton(onClick = {
+                        scope.launch { controller.disableBiometric(); biometricOn = false; bioMessage = "Fingerprint unlock turned off." }
+                    }) { Text("Turn off") }
+                }
+                askPasswordForBio -> {
+                    Text("Enter your master password to turn on fingerprint unlock.")
+                    PasswordField(bioPassword, "Master password", "bio-password")
+                    Button(enabled = !working, onClick = {
+                        working = true
+                        scope.launch {
+                            val outcome = controller.verifyPassword(bioPassword.text)
+                            bioPassword.clearText()
+                            working = false
+                            if (outcome != AuthOutcome.Success) { bioMessage = outcome.message(); return@launch }
+                            val cipher = controller.startBiometricEnrolment()
+                            if (cipher == null) { bioMessage = "Couldn't set up biometric unlock on this phone."; return@launch }
+                            showBiometricPrompt(
+                                context.findFragmentActivity(), "Turn on biometric unlock", "Confirm it's you", cipher,
+                                onSuccess = { authorised ->
+                                    scope.launch {
+                                        biometricOn = controller.finishBiometricEnrolment(authorised)
+                                        askPasswordForBio = false
+                                        bioMessage = if (biometricOn) "Fingerprint unlock is on." else "Couldn't turn on biometric unlock."
+                                    }
+                                },
+                                onError = { msg -> bioMessage = msg ?: "Cancelled." },
+                            )
+                        }
+                    }) { Text("Continue") }
+                    TextButton(onClick = { askPasswordForBio = false; bioPassword.clearText() }) { Text("Cancel") }
+                }
+                else -> Button(onClick = { askPasswordForBio = true; bioMessage = null }) { Text("Turn on") }
+            }
+            bioMessage?.let { Text(it) }
+            HorizontalDivider()
+
+            // ---- Change master password
+            Text("Change master password", style = MaterialTheme.typography.titleMedium)
+            PasswordField(current, "Current password", "current-password")
+            PasswordField(newPw, "New password", "change-new-password")
+            PasswordField(confirm, "Type the new password again", "change-confirm-password")
+            pwMessage?.let { Text(it) }
+            Button(enabled = !working, onClick = {
+                if (newPw.text.toString() != confirm.text.toString()) { pwMessage = "The new passwords don't match."; return@Button }
+                working = true
+                scope.launch {
+                    val outcome = controller.changePassword(current.text, newPw.text)
+                    working = false
+                    if (outcome == AuthOutcome.Success) {
+                        current.clearText(); newPw.clearText(); confirm.clearText()
+                        pwMessage = "Master password changed. Your accounts were kept."
+                    } else {
+                        pwMessage = outcome.message()
+                    }
+                }
+            }) { Text("Change password") }
+            HorizontalDivider()
+
+            // ---- Auto-lock
+            Text("Lock automatically when you leave the app", style = MaterialTheme.typography.titleMedium)
+            LockTimeout.entries.forEach { option ->
+                Row(
+                    Modifier.selectable(selected = timeout == option, role = Role.RadioButton, onClick = {
+                        timeout = option
+                        preferences.lockTimeout = option
+                    }),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = timeout == option, onClick = null)
+                    Text(option.label)
+                }
+            }
+            HorizontalDivider()
+            Button(onClick = controller::lock) { Text("Lock now") }
+            Text(
+                "There is no password recovery and no back door. If you forget your master password, only a backup (with its own password) can bring your accounts back.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            TextButton(onClick = onBack) { Text("Back") }
+        }
+    }
+}

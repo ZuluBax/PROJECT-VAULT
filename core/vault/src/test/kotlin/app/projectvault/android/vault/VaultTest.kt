@@ -235,6 +235,13 @@ class VaultTest {
         manager().unlock(password).close()
     }
 
+    @Test fun verifyPassword() {
+        manager().create(password).use { s ->
+            s.verifyPassword(password)
+            assertThrows(WrongPasswordException::class.java) { s.verifyPassword("not the password!") }
+        }
+    }
+
     // ---- R24: locking wipes -------------------------------------------------------------------
 
     @Test fun closeWipesSecretsAndBlocksUse() {

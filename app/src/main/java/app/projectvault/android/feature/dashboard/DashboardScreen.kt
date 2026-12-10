@@ -48,6 +48,7 @@ fun DashboardScreen(
     onAddAccount: () -> Unit,
     onSecurityCentre: () -> Unit,
     onSettings: () -> Unit,
+    onLock: () -> Unit,
 ) {
     val accounts by repository.accounts.collectAsStateWithLifecycle()
     // Plain remember (not rememberSaveable): which code is shown must never be restored later.
@@ -69,10 +70,10 @@ fun DashboardScreen(
                 Button(onClick = onAddAccount) { Text("Add account") }
                 OutlinedButton(onClick = onSecurityCentre) { Text("Security") }
                 OutlinedButton(onClick = onSettings) { Text("Settings") }
+                OutlinedButton(onClick = onLock) { Text("Lock") }
             }
             if (accounts.isEmpty()) {
                 Text("No accounts yet. Add one by scanning its QR code or typing its secret key.", style = MaterialTheme.typography.bodyMedium)
-                Text("Phase 2 preview: accounts are kept in memory only and disappear when the app closes.", style = MaterialTheme.typography.bodySmall)
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(accounts, key = { it.id }) { account ->

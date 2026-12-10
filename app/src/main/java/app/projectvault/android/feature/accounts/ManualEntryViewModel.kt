@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import app.projectvault.android.data.AccountRepository
 import app.projectvault.android.totp.OtpAlgorithm
 import app.projectvault.android.totp.ProvisioningData
@@ -43,10 +45,23 @@ class ManualEntryViewModel(private val repository: AccountRepository) : ViewMode
 
     fun editAgain() { preview = null }
 
-    fun save() {
+    var saving by mutableStateOf(false)
+        private set
+
+    /** Encrypts and writes to disk, then calls [onSaved] on success. */
+    fun save(onSaved: () -> Unit) {
         val data = preview ?: return
-        repository.add(data)
-        clear()
+        if (saving) return
+        saving = true
+        viewModelScope.launch {
+            try {
+                repository.add(data)
+                clear()
+                onSaved()
+            } finally {
+                saving = false
+            }
+        }
     }
 
     private fun clear() {
