@@ -9,6 +9,10 @@
 | On-device tests | `./gradlew :app:connectedDebugAndroidTest` | a running emulator or a connected phone |
 | Everything before a commit | `./gradlew assembleDebug assembleRelease lint test` | nothing |
 
+**Phone UI tests:** wake and unlock the phone just before running (`adb shell input keyevent KEYCODE_WAKEUP`). If the phone dozes mid-run, Compose tests fail with "No compose hierarchies found"; that's the phone, not the app.
+
+Argon2 benchmark (opt-in): `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.runBenchmarks=true -Pandroid.testInstrumentationRunnerArguments.class=app.projectvault.android.Argon2BenchmarkTest`, then `adb logcat -d -s PVBench`.
+
 Emulators: `pv_api29` (Android 10, minimum) and `pv_api37` (Android 17). On this PC, start them headless with
 `emulator -avd pv_api29 -no-window -gpu guest` (the default `swiftshader_indirect` graphics mode crashes here).
 
@@ -20,6 +24,14 @@ Emulators: `pv_api29` (Android 10, minimum) and `pv_api37` (Android 17). On this
 ## Threat-model coverage
 | Req | Test | Status |
 |---|---|---|
+| R1 (nothing readable on disk) | `VaultTest.nothingReadableOnDisk` (names, secret, Base32 secret, password absent); `VaultOnDeviceTest` on real storage | Done |
+| R2 (offline guessing cost) | Argon2id 64 MiB / 2 passes, benchmarked (ADR 0004); RFC 9106 + 3 independent vectors | Done |
+| R4 (tampering) | `VaultTest.everyByteIsProtected` (flips every byte of a real vault file), truncation at every length, body swap, AES-GCM every-bit flip | Done |
+| R5 (resource exhaustion) | Absurd Argon2 settings refused in < 1 s; out-of-range params refused before running | Done |
+| R15 (nonce reuse) | 2,000 seals all unique; 400 vault saves all unique nonces | Done |
+| R16 (interrupted writes) | Simulated crash before commit: old vault intact, memory matches disk, leftover temp cleaned | Done |
+| R17 (password change safety) | Wrong current password / too-short new / crash mid-change all leave the old password working; new file verified before replace | Done |
+| R24 (wipe on lock) | `closeWipesSecretsAndBlocksUse`: secrets zeroed, session refuses use | Done (JVM limits documented) |
 | R8 (codes hidden) | `ManualEntryFlowTest`: hidden by default, one at a time, hidden again after leaving the app (mutation checked: removing hide-on-leave fails the test) | Done for Phase 2 (timers in Phase 5) |
 | R11 (no secret in text output) | `TotpParametersTest.toStringNeverContainsSecret` (mutation checked) | Done |
 | R19 (malicious QR / otpauth) | `OtpAuthUriParserTest` (14 tests, incl. 5,000 random inputs), `ProvisioningValidatorTest`, `QrCodeDecoderTest` on device | Done |
@@ -38,3 +50,6 @@ Emulators: `pv_api29` (Android 10, minimum) and `pv_api37` (Android 17). On this
   On-device 7/7 on Android 10 + Android 17 emulators. On the Pixel 8 Pro: the 3 QR-decoding tests + the screenshot test pass (arm64 native zxing-cpp works); the 3 Compose UI tests could not run because the phone was locked. **Re-run on the unlocked phone.**
   zxing-cpp/CameraX native libraries checked: all 16 KB page-aligned (Google Play requirement).
 - 2026-12-10: Pixel 8 Pro (Android 17), unlocked: on-device tests **7/7 pass** (screenshot blocking, start screen, manual-entry flow incl. correct code + hide-on-leave, invalid entry, 3 QR decoding tests on arm64).
+- 2026-12-10 (Phase 3): unit tests **79/79** (crypto 14, totp 43, vault 22). Crypto references: RFC 9106 Argon2id tag (checked against rfc-editor.org text), NIST GCM cases 13/14, plus independent values from argon2-cffi 25.1.0 and Python cryptography 46.0.7 (OpenSSL).
+  Mutation checks: 5/6 caught (fixed nonce, AAD without vault id/version, commit before crash point, memory-before-disk, no wipe on lock). The 6th was an unreachable password comparison: removed as dead code, because the slot unwrap already rejects a wrong password.
+  On-device **9/9** on the Pixel 8 Pro (twice, after waking it) and on the Android 10 emulator, incl. a production-strength vault (Pixel: unlock 850 ms, create 2.2 s).

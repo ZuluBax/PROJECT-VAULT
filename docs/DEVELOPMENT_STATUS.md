@@ -2,27 +2,26 @@
 
 ## Where we left off (2026-12-10)
 
-**Stage: Phase 2 done (code engine + adding accounts). Next: Phase 3, the encryption engine.**
+**Stage: Phase 3 done (encryption engine). Next: Phase 4, unlock + Android Keystore biometrics, which also connects the vault to the app.**
 
-Done in Phase 2:
-- `:core:totp`: TOTP/HOTP, Base32, `ProvisioningValidator`, `OtpAuthUriParser` (43 unit tests, RFC vectors, 8/8 mutation checks).
-- `:core:vault`: `Account` model. `:app`: dashboard (hidden codes), add-account choice, manual entry, QR scanner, preview.
-- CameraX (`camera-compose`, ADR 0010) + zxing-cpp 3.2.2; CAMERA is the only permission.
-- Accounts are **in memory only** (`InMemoryAccountRepository`) until the Phase 3 vault replaces it.
+Done in Phase 3:
+- `:core:crypto`: `Argon2id`, `AesGcm`, `CryptoRandom`, `PasswordEncoding` (14 tests, RFC/NIST/independent vectors).
+- `:core:vault`: `VaultManager` (create/unlock), `VaultSession` (add/remove/changePassword/close), `VaultFormat`, `VaultBody`, `VaultStore` (atomic verified writes), `PasswordPolicy` (22 tests incl. every-byte tamper test).
+- Argon2 benchmark on the Pixel: default **64 MiB / 2 passes** (ADR 0004). Production-strength vault verified on the Pixel and Android 10.
 
-Still open from Phase 2:
-- On-device tests 7/7 on the Pixel 8 Pro (2026-12-10). The phone must be unlocked and awake for UI tests.
-- **Manual camera test on the Pixel**: scan the test QR (public example key `JBSWY3DPEHPK3PXP`, "Example Co") and compare the code with another authenticator or `oathtool`.
+Plan change (flagged 2026-12-10): connecting the vault to the app moved from Phase 3 to Phase 4. Doing it now would need a built-in password, which is fake security.
 
-Earlier notes still true:
-- App ID `app.projectvault.android` (ADR 0009). The matching domain is owned by someone else: re-check before the first Play upload.
+Still open:
+- Phase 2 manual camera scan on the Pixel (test QR: public example key `JBSWY3DPEHPK3PXP`, "Example Co").
+- App ID `app.projectvault.android` (ADR 0009): re-check the domain before the first Play upload.
 - Windows laptop not set up (see README). Google Play items deferred to Phase 8.
 
-## Next actions (Phase 3, encryption engine: approved design in ARCHITECTURE.md §3)
-1. Add Bouncy Castle (ADR 0004); Argon2id wrapper tested against RFC 9106 vectors.
-2. **Benchmark Argon2id (64 MiB) on the Pixel 8 Pro**; switch to Argon2Kt if it misses ~1 s.
-3. AES-256-GCM + DEK wrap/unwrap with AAD; vault file format; atomic writes; tamper/nonce/interruption tests (R4, R15, R16).
-4. Replace `InMemoryAccountRepository` with the vault-backed one (still password-less until Phase 4 wires unlock).
+## Next actions (Phase 4)
+1. Onboarding: master password create + confirm (12+ chars), recovery warning; `VaultManager.create` with the vault in `noBackupFilesDir`.
+2. Unlock screen; increasing delay after 5 wrong attempts (R3); replace `InMemoryAccountRepository` with a vault-backed repository.
+3. `:core:keystore`: AES-256-GCM Keystore key (auth every use, BIOMETRIC_STRONG, invalidated on enrolment, StrongBox when available); biometric slot (alias in AAD); `KeyPermanentlyInvalidatedException` recovery that never touches the password slot.
+4. Auto-lock (default: on background) closing the `VaultSession`; add `USE_BIOMETRIC` to the manifest allow-list.
+5. Tests on emulator (fingerprint simulation via `adb emu finger touch`) and on the Pixel.
 
 ## Phased plan (spec §12)
 | Phase | Work | Exit check | Status |
@@ -30,8 +29,8 @@ Earlier notes still true:
 | 0 | Toolchain + emulators + repo | Emulator runs the app | **Done** (phone pending authorisation) |
 | 1 | Gradle skeleton, navigation, security gates, docs | Builds and runs on API 29 + latest | **Done** on emulators |
 | 2 | TOTP engine, otpauth parser, manual entry, QR | All RFC 6238 vectors pass | **Done** (manual camera scan pending) |
-| 3 | Argon2id + AES-GCM + vault file + atomic writes; Argon2 benchmark on Pixel 8 Pro | Tamper tests pass | Next |
-| 4 | Password + biometric unlock, invalidation recovery, auto-lock | Tested on emulator + phone | |
+| 3 | Argon2id + AES-GCM + vault file + atomic writes; Argon2 benchmark on Pixel 8 Pro | Tamper tests pass | **Done** |
+| 4 | Password + biometric unlock, invalidation recovery, auto-lock, connect vault to app | Tested on emulator + phone | Next |
 | 5 | Full UI, hide/reveal, settings, themes, accessibility | No accidental code exposure | |
 | 6 | Encrypted backup + restore | Failed restore leaves vault intact | |
 | 7 | Hardening, MASVS, dependency scan, SECURITY.md full pass | No open critical/high | |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (unreleased): Phase 3, encryption engine
+- `:core:crypto`: Argon2id (Bouncy Castle 1.87, 64 MiB / 2 passes, benchmarked on a Pixel 8 Pro), AES-256-GCM with a fresh random nonce per encryption, NFC password encoding.
+- `:core:vault`: encrypted vault file (password slot wrapping a random vault key, room for a biometric slot), binary account list, atomic + verified writes, change password, wipe on lock, 12-character password rule.
+- The app still keeps accounts in memory: the vault is connected in Phase 4, together with the unlock screen.
+
 ## 0.2.0 (unreleased): Phase 2, code engine and adding accounts
 - RFC 6238 TOTP engine (SHA-1/256/512, 6/8 digits, 10–300 s periods), RFC 4648 Base32, strict `otpauth://` parser.
 - Add accounts by QR scan (CameraX + zxing-cpp, offline) or by typing the setup key; preview before saving.

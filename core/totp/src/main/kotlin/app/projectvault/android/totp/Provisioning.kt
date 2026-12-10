@@ -50,10 +50,7 @@ object ProvisioningValidator {
         val cleanIssuer = issuer.trim()
         val cleanAccount = accountName.trim()
 
-        if (cleanIssuer.isEmpty() && cleanAccount.isEmpty()) errors += ProvisioningError.NAME_MISSING
-        if (cleanIssuer.length > ProvisioningLimits.MAX_ISSUER_LENGTH) errors += ProvisioningError.ISSUER_TOO_LONG
-        if (cleanAccount.length > ProvisioningLimits.MAX_ACCOUNT_LENGTH) errors += ProvisioningError.ACCOUNT_TOO_LONG
-        if (hasHiddenCharacters(cleanIssuer) || hasHiddenCharacters(cleanAccount)) errors += ProvisioningError.NAME_HAS_HIDDEN_CHARACTERS
+        errors += nameErrors(cleanIssuer, cleanAccount)
         if (digits !in TotpParameters.ALLOWED_DIGITS) errors += ProvisioningError.DIGITS_UNSUPPORTED
         if (periodSeconds !in TotpParameters.PERIOD_RANGE) errors += ProvisioningError.PERIOD_UNSUPPORTED
 
@@ -66,6 +63,14 @@ object ProvisioningValidator {
         } finally {
             secretBytes?.fill(0) // TotpParameters keeps its own copy
         }
+    }
+
+    /** Name rules on their own. Also used to re-check names read back from the vault file. */
+    fun nameErrors(issuer: String, accountName: String): List<ProvisioningError> = buildList {
+        if (issuer.isEmpty() && accountName.isEmpty()) add(ProvisioningError.NAME_MISSING)
+        if (issuer.length > ProvisioningLimits.MAX_ISSUER_LENGTH) add(ProvisioningError.ISSUER_TOO_LONG)
+        if (accountName.length > ProvisioningLimits.MAX_ACCOUNT_LENGTH) add(ProvisioningError.ACCOUNT_TOO_LONG)
+        if (hasHiddenCharacters(issuer) || hasHiddenCharacters(accountName)) add(ProvisioningError.NAME_HAS_HIDDEN_CHARACTERS)
     }
 
     /** Accepts the ways people paste secrets: spaces, dashes, lower case, padding. */

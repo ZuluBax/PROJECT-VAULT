@@ -56,7 +56,7 @@ Header (plaintext but tamper-evident):
                     salt (32 random bytes), nonce (12), wrappedDek (32 + 16-byte tag) }
     BiometricSlot { keystoreAlias, iv (12, chosen by Keystore), wrappedDek (32 + 16) }   ← optional
 Body:
-  nonce (12 random bytes) | AES-256-GCM(DEK, plaintext = accounts JSON, AAD = magic|version|vaultId)
+  nonce (12 random bytes) | AES-256-GCM(DEK, plaintext = binary account list, AAD = magic|version|vaultId)
 ```
 
 - **Every slot's wrap uses AAD = slot type + vaultId + formatVersion.** A wrapped key copied into
@@ -67,6 +67,11 @@ Body:
   above 1 GiB) are rejected before running, so a crafted file cannot freeze or crash the phone.
 - **Writes always use current settings from code**, never settings copied from the file, so old
   weak settings can be upgraded on the next password change.
+- **Body format is binary, not JSON** (`VaultBody.kt`): secrets stay as byte arrays that can be wiped
+  instead of becoming immutable text. Every field is re-validated on read.
+- **Phase 4 note:** the biometric slot's Keystore alias is stored next to its wrapped key. Include the
+  alias in that slot's AAD when Phase 4 creates it, so the alias is tamper-evident too.
+- Byte-exact layout: see the comment at the top of `core/vault/.../VaultFormat.kt`.
 
 ### 3.2 Nonces
 
@@ -146,11 +151,11 @@ restore never touches the current vault.
 |---|---|---|---|
 | UI | Jetpack Compose (BOM), Navigation Compose, Lifecycle | Apache-2.0 | Official Google |
 | AES-GCM, HMAC, SecureRandom | Built into Android (`javax.crypto`, Conscrypt) | — | No extra library |
-| Argon2id | **Bouncy Castle `bcprov-jdk18on`** (`Argon2BytesGenerator`), see D3 | MIT-style | Actively maintained; pure Java. Fallback: Argon2Kt (native C reference code, but updates are rare) |
+| Argon2id | **Bouncy Castle `bcprov-jdk18on` 1.87** (`Argon2BytesGenerator`), see D3 / ADR 0004 | MIT-style | Benchmarked on the Pixel 8 Pro: 64 MiB / 2 passes = 0.86 s |
 | Biometrics | `androidx.biometric` **1.1.0** (stable) | Apache-2.0 | 1.4.0 is still beta |
 | Camera | CameraX `camera-camera2`, `camera-lifecycle`, `camera-compose` (1.7.0) | Apache-2.0 | Official Google. Not `camera-view`: it drags in video + a network permission (ADR 0010) |
 | QR decoding | **zxing-cpp Android wrapper** `io.github.zxing-cpp:android` (3.2.2) | Apache-2.0 | Fully offline, adds no permissions, native libraries 16 KB-aligned (checked). See D4 for why not ML Kit |
-| Serialisation | `kotlinx.serialization` (JSON) | Apache-2.0 | Official JetBrains |
+| Serialisation | `kotlinx.serialization`, for navigation routes only (the vault uses its own binary format) | Apache-2.0 | Official JetBrains |
 | TOTP + Base32 | **Written in-house** on top of `javax.crypto.Mac` | — | ~150 lines, verified against RFC 6238 vectors. Not "custom crypto": HMAC comes from the platform |
 | DI | **Manual constructor injection** (one `AppContainer`) | — | See D2 |
 | Tests | JUnit, Robolectric (only if needed), AndroidX Test + Espresso/Compose test on emulator | EPL/Apache | |

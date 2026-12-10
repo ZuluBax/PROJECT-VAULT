@@ -15,5 +15,7 @@ kotlin {
 }
 
 dependencies {
+    // Argon2id only, via the lightweight API (not registered as a JCA provider), see ADR 0004.
+    implementation(libs.bouncycastle.prov)
     testImplementation(libs.junit)
 }

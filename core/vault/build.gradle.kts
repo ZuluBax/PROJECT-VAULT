@@ -16,5 +16,6 @@ kotlin {
 
 dependencies {
     api(project(":core:totp"))
+    implementation(project(":core:crypto"))
     testImplementation(libs.junit)
 }
