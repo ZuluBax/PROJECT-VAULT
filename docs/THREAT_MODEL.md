@@ -63,8 +63,10 @@ These R-numbers become test cases in TESTING.md. Re-review at Phase 7 against OW
 ## 4. Accepted risks (stated honestly)
 
 - **Root / compromised OS while unlocked (T9):** a rooted attacker can read memory or hook the app
-  while it is unlocked. No app can fully prevent this. We do not add root detection in v1 and never
-  claim it protects.
+  while it is unlocked. No app can fully prevent this. Since 1.0.0-rc2 the release app refuses to open
+  when the security chip can't prove a locked bootloader and verified system (ADR 0011). That stops
+  *knowingly or unknowingly using* a rooted phone; it does not stop malware that already has root and
+  tampers with the app, and it is never claimed as a guarantee.
 - **Accessibility services:** an app you grant accessibility can read the screen while a code is
   revealed. Mitigated by hidden-by-default codes; not preventable.
 - **Memory remnants (R24):** the JVM may keep copies of strings.

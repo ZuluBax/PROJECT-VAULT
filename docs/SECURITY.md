@@ -33,6 +33,7 @@ This is a self-assessment, not a certification (spec §15).
 | 25 | Revoke leaked keys | N/A | None leaked. |
 | 26 | Full security review | OK | Attacker review done per threat model (R1–R24), MASVS v2 table, crypto review below. Found and fixed during the project: header not authenticated during biometric unlock (Phase 4), double back-navigation after delete (Phase 5), API-33-only call in restore (Phase 6), stale biometric prompt prepared in background, misleading "secure hardware" text on devices without it, and unlock follow-up cancelled by screen change (Phase 7). |
 | 27 | Test + report | OK | See Verification. |
+| + | Rooted-device block (owner request) | OK (rc2) | Release refuses unverifiable phones via offline key attestation (ADR 0011). Pixel verification pending. |
 
 ## Cryptography review (spec §15 "review cryptographic implementation")
 - Primitives only from the platform (AES-GCM, HMAC, SecureRandom) and Bouncy Castle (Argon2id). No custom crypto.
@@ -44,7 +45,7 @@ This is a self-assessment, not a certification (spec §15).
 
 ## Accepted risks (owner sign-off needed before public release)
 1. Rooted/compromised phones and accessibility-service malware (THREAT_MODEL §4).
-2. No root detection or anti-tamper (spec §8 forbids claiming them as protection).
+2. Root detection is attestation-based and can be bypassed by malware that already has root; no anti-tamper. Neither is claimed as protection (spec §8, ADR 0011).
 3. Build-tool dependency findings (check 21).
 4. Memory remnants (R24).
 

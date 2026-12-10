@@ -17,6 +17,8 @@ Project Vault does not collect, send or share any personal data. It has no inter
 - **App settings** (theme, how long codes show, auto-lock time, failed-unlock counter, date of last
   backup): stored only on your phone. They contain no secrets.
 - **Camera images** while scanning a QR code: processed on the phone in memory and never stored or sent.
+- **Device security check:** at each start the app asks the phone's security chip whether the bootloader is
+  locked and the system is genuine. This happens entirely on the phone; nothing is stored or sent.
 
 ## What leaves your phone
 Nothing, unless **you** create a backup. A backup is an encrypted file protected by a backup password

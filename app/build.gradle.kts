@@ -21,8 +21,8 @@ android {
         applicationId = "app.projectvault.android"
         minSdk = 29
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.0-rc1"
+        versionCode = 3
+        versionName = "1.0.0-rc2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -60,7 +60,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true // BuildConfig.DEBUG decides whether the root check blocks (release) or warns (debug)
+    }
 
     lint {
         abortOnError = true

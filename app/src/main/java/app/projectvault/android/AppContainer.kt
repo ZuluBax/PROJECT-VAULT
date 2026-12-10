@@ -12,6 +12,7 @@ import app.projectvault.android.keystore.BiometricKeys
 import app.projectvault.android.vault.VaultManager
 import app.projectvault.android.vault.VaultStore
 import java.io.File
+import app.projectvault.android.security.IntegrityGate
 import app.projectvault.android.security.SensitiveClipboard
 import kotlinx.coroutines.MainScope
 
@@ -20,6 +21,8 @@ class AppContainer(context: Context) {
     private val appScope = MainScope()
     val preferences = AppPreferences(context)
     val clipboard = SensitiveClipboard(context, appScope)
+    /** Release: block on untrusted phones. Debug: warn only (ADR 0011). */
+    val integrity = IntegrityGate.forDevice(enforce = !BuildConfig.DEBUG, scope = appScope)
     /** noBackupFilesDir: Android never includes it in cloud backup or device transfer (threat model R13). */
     val vaultDirectory = File(context.noBackupFilesDir, "vault")
     val vault = VaultController(
@@ -38,6 +41,7 @@ class ProjectVaultApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        container.integrity.check() // every app start, before anything can be unlocked
         // Whole-app foreground/background, not per screen: rotating the phone or opening the
         // camera-permission dialog must not lock the vault.
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {

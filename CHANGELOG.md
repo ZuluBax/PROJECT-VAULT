@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-rc2 (2026-12-10): rooted-device block
+- The release app refuses to open on a phone whose security chip can't prove a locked bootloader and genuine
+  system (the usual signs of rooting). It explains why, deletes nothing, and offers "Check again". Fully offline.
+- Debug builds show a warning instead (so development on emulators keeps working).
+
 ## 1.0.0-rc1 (2026-12-10): Phases 7–8, hardening and signed release candidate
 - Fixes from security testing: the fingerprint prompt is only prepared while the unlock screen is visible; key storage is described honestly on phones without secure hardware; an unlock can no longer be cut short by the screen changing; the "fingerprint was turned off" notice is now shown; tapping the "I understand" label ticks the box.
 - Guava pinned to 33.8.0-android (CVE-2026-102554; not reachable, fixed anyway).

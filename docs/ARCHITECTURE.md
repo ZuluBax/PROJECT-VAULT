@@ -152,6 +152,15 @@ A dead biometric slot (key invalidated or missing) is removed after the next pas
 the password slot is never touched. Turning biometrics on from the Security centre needs the
 master password first, then a fingerprint.
 
+## 3.13 Rooted-device block (release builds, ADR 0011)
+
+On each start `IntegrityGate` runs `DeviceIntegrity` (`:core:keystore`): a throwaway EC key with a random
+32-byte attestation challenge → the chip-signed certificate chain → `AttestationVerifier`: every signature,
+root key = one of Google's two attestation roots (`AttestationRoots.kt`, from the official list), challenge
+matches, attestation in TEE/StrongBox, hardware-enforced RootOfTrust says **deviceLocked** and boot state
+**Verified** or **SelfSigned**. Anything else → release shows `BlockedScreen` (vault untouched, "Check again");
+debug shows a warning banner. Offline; nothing leaves the phone.
+
 ## 3.12 Operations always finish (Phase 7)
 
 Every `VaultController` operation runs under one mutex **and** `NonCancellable`. Screens start these

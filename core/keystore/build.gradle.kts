@@ -20,7 +20,10 @@ android {
 }
 
 dependencies {
+    // ASN.1 reading for key attestation (already shipped for Argon2id, so no new library in the app).
+    implementation(libs.bouncycastle.prov)
     testImplementation(libs.junit)
+    testImplementation(libs.bouncycastle.pkix) // builds fake certificate chains in unit tests only
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
