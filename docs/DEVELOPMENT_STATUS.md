@@ -2,7 +2,7 @@
 
 ## Where we left off (2026-12-10)
 
-**Stage: Phase 4 code complete and tested. Waiting on the hands-on fingerprint test on the Pixel. Next: Phase 5 (full UI).**
+**Stage: Phase 4 done. Next: Phase 5 (full UI).**
 
 Done in Phase 4:
 - `:core:keystore` `BiometricKeys` (StrongBox on the Pixel, verified by on-device tests).
@@ -10,7 +10,7 @@ Done in Phase 4:
 - App: `VaultController`, setup flow, unlock screen, throttling, auto-lock, Security centre; accounts saved encrypted.
 
 Still open:
-- **Manual on the Pixel:** turn on fingerprint unlock in setup, lock, unlock by fingerprint, "Use password" path. (Optional: add/remove a fingerprint to see the reset message.)
+- Manual fingerprint test on the Pixel **passed 2026-12-10** (owner): setup + turn on, auto-lock + fingerprint unlock, "Use password" fallback. Not yet done: reading the vault header over USB to confirm the slot (the phone was unplugged); optional add/remove-a-fingerprint reset test.
 - Android 10 Keystore key path unverified (emulator has no fingerprint): enrol a simulated fingerprint in Phase 7.
 - Phase 2 manual camera scan still not done.
 - App ID domain check before first Play upload (ADR 0009). Windows laptop setup. Play items in Phase 8.
@@ -26,7 +26,7 @@ Dashboard polish (search, auto-hide timer, copy with clipboard clearing, edit/de
 | 1 | Gradle skeleton, navigation, security gates, docs | Builds and runs on API 29 + latest | **Done** on emulators |
 | 2 | TOTP engine, otpauth parser, manual entry, QR | All RFC 6238 vectors pass | **Done** (manual camera scan pending) |
 | 3 | Argon2id + AES-GCM + vault file + atomic writes; Argon2 benchmark on Pixel 8 Pro | Tamper tests pass | **Done** |
-| 4 | Password + biometric unlock, invalidation recovery, auto-lock, connect vault to app | Tested on emulator + phone | **Done** (manual fingerprint test pending) |
+| 4 | Password + biometric unlock, invalidation recovery, auto-lock, connect vault to app | Tested on emulator + phone | **Done** |
 | 5 | Full UI, hide/reveal, settings, themes, accessibility | No accidental code exposure | Next |
 | 6 | Encrypted backup + restore | Failed restore leaves vault intact | |
 | 7 | Hardening, MASVS, dependency scan, SECURITY.md full pass | No open critical/high | |
