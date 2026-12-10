@@ -3,6 +3,7 @@ package app.projectvault.android.feature.accounts
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -27,7 +28,7 @@ class ManualEntryViewModel(private val repository: AccountRepository) : ViewMode
     /** Secure-field state: the field blocks copying its text out (cut/copy menus are disabled). */
     val secret = TextFieldState()
     var algorithm by mutableStateOf(OtpAlgorithm.SHA1)
-    var digits by mutableStateOf(TotpParameters.DEFAULT_DIGITS)
+    var digits by mutableIntStateOf(TotpParameters.DEFAULT_DIGITS)
     var periodText by mutableStateOf(TotpParameters.DEFAULT_PERIOD_SECONDS.toString())
 
     var errors by mutableStateOf<List<ProvisioningError>>(emptyList())

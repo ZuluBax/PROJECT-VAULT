@@ -10,6 +10,7 @@ import app.projectvault.android.crypto.KdfParametersRejectedException
 import app.projectvault.android.crypto.PasswordEncoding
 import app.projectvault.android.crypto.Sealed
 import app.projectvault.android.totp.ProvisioningData
+import app.projectvault.android.totp.ProvisioningValidator
 import app.projectvault.android.totp.TotpParameters
 import java.security.MessageDigest
 import java.util.UUID
@@ -174,6 +175,38 @@ class VaultSession internal constructor(
         save(accountsInternal + account, passwordSlot, biometricSlot)
         accountsInternal += account
         return account
+    }
+
+    /** Renames / recolours an account (the secret can't be edited: re-add it instead). False if the id is unknown. */
+    @Synchronized
+    fun update(accountId: String, issuer: String, accountName: String, colour: Int): Boolean {
+        checkOpen()
+        val cleanIssuer = issuer.trim()
+        val cleanAccount = accountName.trim()
+        require(ProvisioningValidator.nameErrors(cleanIssuer, cleanAccount).isEmpty()) { "invalid name" }
+        require(colour in 0 until Account.COLOUR_COUNT) { "invalid colour" }
+        val index = accountsInternal.indexOfFirst { it.id == accountId }
+        if (index < 0) return false
+        val updated = accountsInternal[index].copy(issuer = cleanIssuer, accountName = cleanAccount, colour = colour)
+        val newList = accountsInternal.toMutableList().also { it[index] = updated }
+        save(newList, passwordSlot, biometricSlot)
+        accountsInternal[index] = updated
+        return true
+    }
+
+    /** Moves an account to [toIndex] (clamped to the list). False if the id is unknown. */
+    @Synchronized
+    fun move(accountId: String, toIndex: Int): Boolean {
+        checkOpen()
+        val from = accountsInternal.indexOfFirst { it.id == accountId }
+        if (from < 0) return false
+        val newList = accountsInternal.toMutableList()
+        val item = newList.removeAt(from)
+        newList.add(toIndex.coerceIn(0, newList.size), item)
+        save(newList, passwordSlot, biometricSlot)
+        accountsInternal.clear()
+        accountsInternal += newList
+        return true
     }
 
     /** Returns false if no account has that id. */

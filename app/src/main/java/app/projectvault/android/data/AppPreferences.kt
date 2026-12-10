@@ -1,6 +1,11 @@
 package app.projectvault.android.data
 
+import android.annotation.SuppressLint
 import android.content.Context
+import androidx.core.content.edit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /** Auto-lock choices from spec §2.3. */
 enum class LockTimeout(val seconds: Int, val label: String) {
@@ -9,6 +14,13 @@ enum class LockTimeout(val seconds: Int, val label: String) {
     MINUTE_1(60, "After 1 minute"),
     MINUTES_5(300, "After 5 minutes"),
 }
+
+enum class ThemeMode(val label: String) { SYSTEM("Follow system"), LIGHT("Light"), DARK("Dark") }
+
+/** How long a revealed code stays visible (spec §2.1, default 30 s). */
+val REVEAL_SECONDS_OPTIONS = listOf(10, 30, 60)
+/** How long a copied code stays on the clipboard (spec §2.1: short and configurable). */
+val CLIPBOARD_SECONDS_OPTIONS = listOf(15, 30, 60)
 
 /**
  * Non-secret settings only (never secrets: spec §4). Stored in app-private SharedPreferences, which
@@ -19,21 +31,42 @@ class AppPreferences(context: Context) {
 
     var lockTimeout: LockTimeout
         get() = LockTimeout.entries.firstOrNull { it.name == prefs.getString(KEY_LOCK_TIMEOUT, null) } ?: LockTimeout.IMMEDIATE
-        set(value) { prefs.edit().putString(KEY_LOCK_TIMEOUT, value.name).apply() }
+        set(value) { prefs.edit { putString(KEY_LOCK_TIMEOUT, value.name) } }
 
-    /** commit() (not apply()): a failed attempt is on disk before the result is shown, so killing the app can't undo it. */
+    private val _themeMode = MutableStateFlow(
+        ThemeMode.entries.firstOrNull { it.name == prefs.getString(KEY_THEME, null) } ?: ThemeMode.SYSTEM,
+    )
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.edit { putString(KEY_THEME, mode.name) }
+        _themeMode.value = mode
+    }
+
+    var revealSeconds: Int
+        get() = prefs.getInt(KEY_REVEAL, 30).takeIf { it in REVEAL_SECONDS_OPTIONS } ?: 30
+        set(value) { require(value in REVEAL_SECONDS_OPTIONS); prefs.edit { putInt(KEY_REVEAL, value) } }
+
+    var clipboardClearSeconds: Int
+        get() = prefs.getInt(KEY_CLIPBOARD, 30).takeIf { it in CLIPBOARD_SECONDS_OPTIONS } ?: 30
+        set(value) { require(value in CLIPBOARD_SECONDS_OPTIONS); prefs.edit { putInt(KEY_CLIPBOARD, value) } }
+
+    /** commit (not apply): a failed attempt is on disk before the result is shown, so killing the app can't undo it. */
+    @SuppressLint("ApplySharedPref") // deliberate, see above
     val throttleStore = object : UnlockThrottle.Store {
         override var failures: Int
             get() = prefs.getInt(KEY_FAILURES, 0)
-            set(value) { prefs.edit().putInt(KEY_FAILURES, value).commit() }
+            set(value) { prefs.edit(commit = true) { putInt(KEY_FAILURES, value) } }
         override var lastFailureAtMillis: Long
             get() = prefs.getLong(KEY_LAST_FAILURE, 0)
-            set(value) { prefs.edit().putLong(KEY_LAST_FAILURE, value).commit() }
+            set(value) { prefs.edit(commit = true) { putLong(KEY_LAST_FAILURE, value) } }
     }
 
     companion object {
         const val FILE_NAME = "project_vault_settings"
         private const val KEY_LOCK_TIMEOUT = "lock_timeout"
+        private const val KEY_THEME = "theme"
+        private const val KEY_REVEAL = "reveal_seconds"
+        private const val KEY_CLIPBOARD = "clipboard_seconds"
         private const val KEY_FAILURES = "unlock_failures"
         private const val KEY_LAST_FAILURE = "unlock_last_failure"
     }

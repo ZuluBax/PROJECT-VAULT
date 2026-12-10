@@ -54,7 +54,7 @@ class ManualEntryFlowTest {
         assertTrue(hiddenBefore >= 1)
 
         // Reveal: the shown code must be the real RFC 6238 code for "now" (allowing a step boundary).
-        rule.onNodeWithText("Show").performClick()
+        rule.onNodeWithText("Show code").performClick()
         val params = TotpParameters(Base32.decode(secret))
         val now = System.currentTimeMillis() / 1000
         val candidates = listOf(now - 30, now, now + 30).map { Totp.generate(params, it).chunked(3).joinToString(" ") }
@@ -68,7 +68,7 @@ class ManualEntryFlowTest {
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()
         assertTrue(candidates.all { rule.onAllNodes(hasText(it)).fetchSemanticsNodes().isEmpty() })
-        rule.onNodeWithText("Show").assertIsDisplayed()
+        rule.onNodeWithText("Show code").assertIsDisplayed()
     }
 
     @Test fun invalidEntryShowsErrorsAndSavesNothing() {

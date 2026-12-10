@@ -18,7 +18,9 @@ import androidx.navigation.toRoute
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.projectvault.android.AppContainer
 import app.projectvault.android.feature.securitysettings.SecurityCentreScreen
+import app.projectvault.android.feature.accounts.AccountDetailScreen
 import app.projectvault.android.feature.accounts.AddAccountScreen
+import app.projectvault.android.feature.preferences.SettingsScreen
 import app.projectvault.android.feature.accounts.ManualEntryScreen
 import app.projectvault.android.feature.accounts.ManualEntryViewModel
 import app.projectvault.android.feature.dashboard.DashboardScreen
@@ -36,7 +38,14 @@ fun ProjectVaultNavHost(container: AppContainer) {
             DashboardScreen(
                 repository = container.vault,
                 clock = container.clock,
+                revealSeconds = container.preferences.revealSeconds,
+                onCopy = { code ->
+                    val seconds = container.preferences.clipboardClearSeconds
+                    container.clipboard.copy(code, seconds)
+                    "The clipboard clears in $seconds seconds."
+                },
                 onAddAccount = { nav.navigate(Destination.AddAccount) },
+                onManage = { id -> nav.navigate(Destination.AccountDetail(id)) },
                 onSecurityCentre = { nav.navigate(Destination.SecurityCentre) },
                 onSettings = { nav.navigate(Destination.Settings) },
                 onLock = container.vault::lock,
@@ -63,27 +72,13 @@ fun ProjectVaultNavHost(container: AppContainer) {
         }
         composable<Destination.AccountDetail> { entry ->
             val route = entry.toRoute<Destination.AccountDetail>()
-            PlaceholderScreen("Account ${route.accountId}", "Edit and delete: Phase 5", "Back" to { nav.popBackStack() })
+            AccountDetailScreen(container.vault, route.accountId, onBack = { nav.popBackStack() })
         }
         composable<Destination.SecurityCentre> {
             SecurityCentreScreen(container.vault, container.preferences, onBack = { nav.popBackStack() })
         }
         composable<Destination.Settings> {
-            PlaceholderScreen("Settings", "Theme, lock timeout, reveal time: Phase 5", "Back" to { nav.popBackStack() })
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(title: String, note: String, vararg actions: Pair<String, () -> Unit>) {
-    Scaffold { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(title, style = MaterialTheme.typography.headlineMedium)
-            Text(note, style = MaterialTheme.typography.bodyMedium)
-            actions.forEach { (label, onClick) -> Button(onClick = onClick) { Text(label) } }
+            SettingsScreen(container.preferences, onBack = { nav.popBackStack() })
         }
     }
 }

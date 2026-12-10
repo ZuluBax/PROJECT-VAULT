@@ -6,6 +6,10 @@ import android.view.WindowManager
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.projectvault.android.data.ThemeMode
 import app.projectvault.android.ui.ProjectVaultApp
 import app.projectvault.android.ui.theme.ProjectVaultTheme
 
@@ -23,10 +27,20 @@ class MainActivity : FragmentActivity() {
             setRecentsScreenshotEnabled(false)
         }
         super.onCreate(savedInstanceState)
+        // Threat model R23: ignore taps while another app draws over this window (tapjacking), so
+        // an invisible overlay can't trick the user into revealing, copying or deleting.
+        window.decorView.filterTouchesWhenObscured = true
         enableEdgeToEdge()
+        val container = (application as ProjectVaultApplication).container
         setContent {
-            ProjectVaultTheme {
-                ProjectVaultApp((application as ProjectVaultApplication).container)
+            val mode by container.preferences.themeMode.collectAsStateWithLifecycle()
+            val dark = when (mode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            ProjectVaultTheme(darkTheme = dark) {
+                ProjectVaultApp(container)
             }
         }
     }

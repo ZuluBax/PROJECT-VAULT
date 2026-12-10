@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (unreleased): Phase 5, full interface
+- Dashboard: search, letter icons, codes auto-hide (10/30/60 s, default 30), copy with sensitive clipboard cleared after 15/30/60 s, Lock button.
+- Manage account: rename, icon colour, reorder, delete with a warning.
+- Settings: theme (system/light/dark), reveal time, clipboard time, auto-lock, About.
+- Accessibility: spoken labels everywhere, digit-by-digit code reading, WCAG AA contrast (tested).
+- Security: ignores taps while another app covers the screen (tapjacking).
+- Vault body format version 2 (icon colours); version 1 vaults still open.
+- Fix: deleting an account could leave a blank screen.
+
 ## 0.4.0 (unreleased): Phase 4, unlock, biometrics and auto-lock
 - Setup flow: welcome, master password (12+ characters, typed twice), no-recovery warning that must be acknowledged, optional fingerprint/face unlock.
 - Accounts are now saved in the encrypted vault (replaces the Phase 2 in-memory list).

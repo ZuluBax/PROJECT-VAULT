@@ -74,6 +74,8 @@ Body:
   biometrics, silently breaking the password. Now any header change fails the body check.
 - The biometric slot's AAD includes its Keystore alias, so renaming the alias breaks the slot.
 - Byte-exact layout: see the comment at the top of `core/vault/.../VaultFormat.kt`.
+- **Body version 2 (Phase 5)** adds a per-account icon colour. Version 1 bodies still load (colour 0);
+  every save writes version 2. Tested with a hand-built version-1 body.
 
 ### 3.2 Nonces
 
@@ -144,6 +146,17 @@ A dead biometric slot (key invalidated or missing) is removed after the next pas
 the password slot is never touched. Turning biometrics on from the Security centre needs the
 master password first, then a fingerprint.
 
+## 3.11 Display and account management (Phase 5)
+
+- Codes: hidden by default, one revealed at a time, auto-hide after 10/30/60 s (default 30), hidden on leaving the app.
+- Copy: clipboard entry marked sensitive (Android 13+ hides it in previews and keyboards), cleared after
+  15/30/60 s (default 30) on a best-effort basis (see `SensitiveClipboard.kt` for the limits).
+- Search by service/account name only (accent- and case-insensitive), never by secret.
+- Manage: rename, icon colour, move up/down, delete with a warning dialog. The secret can't be edited (re-add instead).
+- Letter icons, not logos: logos would need downloading, and the app has no internet access.
+- Settings (non-secret, SharedPreferences): theme, reveal time, clipboard time, auto-lock.
+- Whole window ignores touches while obscured by another app (tapjacking, R23).
+
 ## 4. Other security behaviour
 
 | Area | Design |
@@ -151,7 +164,7 @@ master password first, then a fingerprint.
 | Network | **No `INTERNET` permission.** A build check fails if any library sneaks it into the merged manifest. |
 | Android backup | `allowBackup="false"` + `dataExtractionRules` excluding everything (cloud + device transfer) + vault in `noBackupFilesDir`. Belt and braces. |
 | Screenshots | `FLAG_SECURE` on the single activity (all screens), so nothing appears in screenshots, recordings or the recent-apps preview. |
-| Clipboard | Marked sensitive (Android 13+ `EXTRA_IS_SENSITIVE`); cleared after 30 s on a best-effort basis (can fail if Android kills the app first; documented). |
+| Clipboard | Marked sensitive (Android 13+ `EXTRA_IS_SENSITIVE`); cleared after the chosen time (default 30 s) on a best-effort basis (can fail if Android kills the app first; documented). |
 | Components | One exported activity (the launcher). No services, receivers or providers exported. Incoming intents ignored except launch. |
 | Camera | Permission asked only when the user taps "Scan QR". Frames processed on-device and never stored. |
 | Logging | No logging of secrets anywhere. Release builds strip `Log` calls with R8 rules; a test greps the codebase for logging in crypto/vault/totp modules. |

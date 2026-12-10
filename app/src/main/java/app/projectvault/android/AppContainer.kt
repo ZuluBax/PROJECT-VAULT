@@ -12,11 +12,14 @@ import app.projectvault.android.keystore.BiometricKeys
 import app.projectvault.android.vault.VaultManager
 import app.projectvault.android.vault.VaultStore
 import java.io.File
+import app.projectvault.android.security.SensitiveClipboard
 import kotlinx.coroutines.MainScope
 
 /** Manual dependency injection (ADR 0003): every shared object is created here, once. */
 class AppContainer(context: Context) {
+    private val appScope = MainScope()
     val preferences = AppPreferences(context)
+    val clipboard = SensitiveClipboard(context, appScope)
     /** noBackupFilesDir: Android never includes it in cloud backup or device transfer (threat model R13). */
     val vaultDirectory = File(context.noBackupFilesDir, "vault")
     val vault = VaultController(
@@ -24,7 +27,7 @@ class AppContainer(context: Context) {
         keys = BiometricKeys(),
         throttle = UnlockThrottle(preferences.throttleStore) { System.currentTimeMillis() },
         prefs = preferences,
-        appScope = MainScope(),
+        appScope = appScope,
     )
     /** The device clock (spec §5: no network time). A function so tests can supply a fixed time. */
     val clock: () -> Long = { System.currentTimeMillis() / 1000 }

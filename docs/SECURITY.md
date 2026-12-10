@@ -2,7 +2,7 @@
 
 Scope: offline Android app with no server, no network, no accounts, no cookies and no database
 server, so web checks (HTTPS, CORS, CSRF, headers, cookies, SQL, RLS) are N/A. Full 27-point pass
-with the `secure-by-default` skill in Phase 7. Last updated 2026-12-10 (Phase 4).
+with the `secure-by-default` skill in Phase 7. Last updated 2026-12-10 (Phase 5).
 
 | # | Check | Status | Notes |
 |---|---|---|---|
@@ -26,6 +26,8 @@ with the `secure-by-default` skill in Phase 7. Last updated 2026-12-10 (Phase 4)
 Permissions: CAMERA (QR) and USE_BIOMETRIC; legacy USE_FINGERPRINT removed from the merged manifest. Earlier: CAMERA only (QR scanning, asked for at the moment of use). The gate caught and blocked `ACCESS_NETWORK_STATE` from camera-view (ADR 0010).
 
 Encryption engine (connected to the app in Phase 4): Argon2id + AES-256-GCM envelope encryption, tamper-evident format, atomic verified writes. See TESTING.md for the R1–R24 evidence.
+
+Phase 5: sensitive clipboard with timed clearing, auto-hiding codes, tapjacking filter on the whole window, delete confirmation.
 
 App-specific controls already active: no INTERNET permission (build-enforced), FLAG_SECURE on all
 screens, no Android backup/device transfer, release exports only the launcher, dependency checksums.

@@ -11,7 +11,13 @@ data class Account(
     val issuer: String,
     val accountName: String,
     val totp: TotpParameters,
+    /** Index into the app's palette for the letter icon (0 until [COLOUR_COUNT]). */
+    val colour: Int = 0,
 ) {
+    companion object {
+        const val COLOUR_COUNT = 8
+    }
+
     /** What the list shows as the main label: the service, or the account name if there is no service. */
     val displayTitle: String get() = issuer.ifEmpty { accountName }
 }

@@ -172,6 +172,18 @@ class VaultController(
         }
     }
 
+    suspend fun updateAccount(id: String, issuer: String, accountName: String, colour: Int): Boolean = mutex.withLock {
+        withContext(Dispatchers.IO) { val s = requireSession(); s.update(id, issuer, accountName, colour).also { _accounts.value = s.accounts } }
+    }
+
+    suspend fun moveAccount(id: String, toIndex: Int): Boolean = mutex.withLock {
+        withContext(Dispatchers.IO) { val s = requireSession(); s.move(id, toIndex).also { _accounts.value = s.accounts } }
+    }
+
+    suspend fun deleteAccount(id: String): Boolean = mutex.withLock {
+        withContext(Dispatchers.IO) { val s = requireSession(); s.remove(id).also { _accounts.value = s.accounts } }
+    }
+
     suspend fun verifyPassword(password: CharSequence): AuthOutcome = mutex.withLock {
         val s = requireSession()
         guarded { s.verifyPassword(password); null }
