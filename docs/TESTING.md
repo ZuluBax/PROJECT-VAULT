@@ -76,3 +76,10 @@ Emulators: `pv_api29` (Android 10, minimum) and `pv_api37` (Android 17). On this
   Security checks: logcat search 0 hits; `bmgr` refuses backup; crafted VIEW intent ignored; no app handles otpauth links; release not debuggable; OSV: 152 shipped libraries, 0 vulnerabilities (Guava pinned). Found and fixed: stale background biometric prompt, "secure hardware" text on software Keystores, cancelled unlock follow-up, label-not-toggling checkbox, notice never shown.
   Note: the Android 10 emulator now has PIN 1111 + fingerprints; before UI tests unlock it and run `adb shell svc power stayon true`, or tests hang on the lock screen.
 - 2026-12-10 (Phase 8): signed release APK + AAB built; `apksigner verify`: v3 signature, 1 signer, cert SHA-256 `12aa1094…d57a`. **Not installed on the Pixel yet** (phone not connected).
+- 2026-12-10 (Pixel 8 Pro, Android 17, connected again):
+  - Vault header read over USB (Phase 4 vault): format 1, password slot Argon2id 64 MiB/2/1 with 32-byte salt, biometric slot `projectvault.biometric.v1`. **Confirms Phase 4.**
+  - Full on-device suite: app **29/29** (+1 opt-in skipped), Keystore **5/5**. Phases 5–7 now verified on real hardware.
+  - **Cross-device restore:** backup exported on the Pixel (production Argon2) → copied into the Android 10 emulator → restored into a vault with a different master password: all 3 accounts identical, codes at a fixed time match independent Python values (`CrossDeviceBackupTest`, opt-in; log confirms it ran, not skipped).
+  - **Signed release 1.0.0-rc1 installed on the Pixel:** not debuggable, launches in 0.26 s to Welcome, screenshot blank (FLAG_SECURE). Debug build uninstalled (test data only).
+  - **Release build end to end** on the Android 10 emulator (`APK=…app-release.apk scripts/e2e-biometric-emulator.sh`): setup + fingerprint, auto-lock, fingerprint unlock, all main screens: 4/4 (no R8 shrinking problems; Argon2/Bouncy Castle works after shrinking). The Security screen showed the honest "software only" key text on that emulator.
+  - Still manual (owner): camera QR scan, add/remove-a-fingerprint invalidation, TalkBack pass.

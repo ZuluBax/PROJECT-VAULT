@@ -2,16 +2,16 @@
 
 ## Where we left off (2026-12-10)
 
-**Stage: all 8 phases built and tested on emulators. Release candidate 1.0.0-rc1 is signed. Remaining: the Pixel
-checklist below, which closes the spec's Definition of Done, then the trial period (docs/RELEASE.md §4).**
+**Stage: 1.0.0-rc1 installed on the Pixel. All automated checks pass on the Pixel and both emulators. Remaining: 3 hands-on checks
+(items 3, 5, 7 below), then the owner's trial period (docs/RELEASE.md §4).**
 
 ## Pixel checklist (do together when the phone connects)
-1. `ANDROID_SERIAL=<serial> ./gradlew :app:connectedDebugAndroidTest :core:keystore:connectedDebugAndroidTest` (phone awake and unlocked; WIPES the debug vault).
-2. Phase 4 vault-header check over USB (`run-as`), biometric slot present.
+1. ~~Full test suite on the Pixel~~ **Done 2026-12-10:** app 29/29, Keystore 5/5.
+2. ~~Phase 4 vault-header check~~ **Done:** both slots present.
 3. Phase 2 camera scan of the test QR.
-4. Phase 6: create a backup on the Pixel, restore it on the emulator (or a second phone).
+4. ~~Cross-device restore~~ **Done:** Pixel → Android 10 emulator, all accounts and codes correct.
 5. TalkBack hands-on pass.
-6. Phase 8: install `app-release.apk` (uninstall the debug build first; see docs/RELEASE.md §3), then the trial in RELEASE.md §4.
+6. ~~Install the signed release~~ **Done:** 1.0.0-rc1 on the Pixel. Next: the owner's trial (RELEASE.md §4).
 7. Enrolment invalidation on real hardware: add a fingerprint in Settings → open the app → it must say fingerprint unlock was reset → unlock with password → remove the extra fingerprint.
 8. Back up the signing key folder `~/.config/projectvault-signing/` somewhere offline and private.
 

@@ -5,7 +5,7 @@
 # WIPES the debug app's data on the emulator. Needs: debug APK built, one emulator running.
 set -euo pipefail
 A="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb -e"
-APK=app/build/outputs/apk/debug/app-debug.apk
+APK=${APK:-app/build/outputs/apk/debug/app-debug.apk}  # APK=app/build/outputs/apk/release/app-release.apk to test the release build
 PW=emulatortest1234
 
 dump() { $A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; $A shell cat /sdcard/ui.xml; }
@@ -19,7 +19,8 @@ tap() { # tap the first element whose text is exactly $1 (or whose resource-id e
 wait_for() { for _ in $(seq 1 ${2:-30}); do has "$1" && return 0; sleep 1; done; echo "FAIL: waited for '$1'"; dump | grep -oE 'text="[^"]+"' | head -15; exit 1; }
 finger() { sleep 2; $A emu finger touch 1 >/dev/null; sleep 1; $A emu finger remove 1 >/dev/null 2>&1 || true; }
 
-$A install -r "$APK" >/dev/null; $A shell pm clear app.projectvault.android >/dev/null
+$A uninstall app.projectvault.android >/dev/null 2>&1 || true  # debug and release have different signatures
+$A install "$APK" >/dev/null
 $A shell input keyevent KEYCODE_WAKEUP; $A shell wm dismiss-keyguard || true
 $A shell am start -n app.projectvault.android/.MainActivity >/dev/null
 wait_for "Welcome"; tap "Continue"
@@ -36,3 +37,9 @@ $A shell am start -n app.projectvault.android/.MainActivity >/dev/null
 wait_for "Unlock Project Vault" 10; echo "OK 2/3: auto-locked after leaving the app; fingerprint prompt shown automatically"
 finger
 wait_for "Accounts" 20; echo "OK 3/3: unlocked with fingerprint"
+# Smoke-test every main screen (catches release-build shrinking problems, e.g. navigation routes).
+tap "Security"; wait_for "Backup &amp; restore" 10; $A shell input keyevent KEYCODE_BACK
+tap "Settings"; wait_for "Appearance" 10; $A shell input keyevent KEYCODE_BACK
+tap "Add account"; wait_for "Enter setup key manually" 10; tap "Enter setup key manually"; wait_for "Enter setup key" 10
+$A shell input keyevent KEYCODE_BACK; $A shell input keyevent KEYCODE_BACK
+wait_for "Accounts" 10; echo "OK 4/4: Security, Settings, Add account and manual entry screens all open"
