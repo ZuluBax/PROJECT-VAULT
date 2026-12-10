@@ -3,7 +3,7 @@
 ## Where we left off (2026-12-10)
 
 **Stage: Definition of Done met (spec §14) for release candidate 1.0.0-rc1. The owner is now running the trial
-(docs/RELEASE.md §4) on the Pixel. Optional still open: TalkBack pass.**
+(docs/RELEASE.md §4) on the Pixel. TalkBack pass: deferred by the owner until after the trial (2026-12-10).**
 
 The Pixel now holds the owner's real install: app UI tests run on emulators only (see CLAUDE.md).
 
@@ -34,7 +34,7 @@ The Pixel now holds the owner's real install: app UI tests run on emulators only
 2. ~~Phase 4 vault-header check~~ **Done:** both slots present.
 3. ~~Camera scan~~ **Done (owner, 2026-12-10):** codes matched another authenticator.
 4. ~~Cross-device restore~~ **Done:** Pixel → Android 10 emulator, all accounts and codes correct.
-5. TalkBack hands-on pass.
+5. TalkBack hands-on pass: **after the trial** (owner's decision, 2026-12-10).
 6. ~~Install the signed release~~ **Done:** 1.0.0-rc1 on the Pixel. Next: the owner's trial (RELEASE.md §4).
 7. ~~Enrolment invalidation on real hardware~~ **Done (owner):** reset explained, password unlock worked.
 8. Back up the signing key folder `~/.config/projectvault-signing/` somewhere offline and private.
