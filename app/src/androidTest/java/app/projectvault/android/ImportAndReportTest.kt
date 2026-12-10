@@ -93,9 +93,8 @@ class SecurityReportUiTest {
         assertTrue("vault", line("Good", "Vault encryption"))
         assertTrue("no backup yet", line("Warning", "Backup"))
         assertTrue("auto-lock", line("Good", "Auto-lock"))
-        // Emulators can't pass the hardware check; real phones must.
-        val emulator = android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.PRODUCT.startsWith("sdk_gphone") || android.os.Build.HARDWARE.contains("ranchu")
-        assertTrue("integrity", line(if (emulator) "Warning" else "Good", "Phone security check"))
+        // A stock locked phone passes the hardware check; an emulator or rooted/unlocked device does not.
+        assertTrue("integrity", line(if (DeviceTrust.shouldBeTrusted) "Good" else "Warning", "Phone security check"))
         assertTrue(rule.onAllNodes(hasText("checks look good", substring = true)).fetchSemanticsNodes().isNotEmpty())
     }
 }

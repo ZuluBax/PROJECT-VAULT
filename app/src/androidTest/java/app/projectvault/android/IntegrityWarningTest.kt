@@ -1,6 +1,5 @@
 package app.projectvault.android
 
-import android.os.Build
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,7 +19,6 @@ class IntegrityWarningTest {
     private val rule = createAndroidComposeRule<MainActivity>()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(state).around(rule)
 
-    private fun isEmulator() = Build.FINGERPRINT.contains("generic") || Build.PRODUCT.startsWith("sdk_gphone") || Build.HARDWARE.contains("ranchu")
 
     @Test fun debugBuildWarnsButDoesNotBlock() {
         assertFalse("debug builds must not enforce", state.container.integrity.enforce)
@@ -28,12 +26,13 @@ class IntegrityWarningTest {
         val verdict = (state.container.integrity.state.value as IntegrityGate.State.Done).verdict
         rule.waitForText("Welcome") // the app still opens
         val warned = rule.onAllNodes(hasTestTag("integrity-warning")).fetchSemanticsNodes().isNotEmpty()
-        if (isEmulator()) {
-            assertTrue("emulator must fail the check", verdict is IntegrityVerdict.Untrusted)
-            assertTrue("warning banner shown", warned)
-        } else {
+        if (DeviceTrust.shouldBeTrusted) {
             assertTrue("a stock locked phone must pass, got $verdict", verdict is IntegrityVerdict.Trusted)
             assertFalse("no banner on a trusted phone", warned)
+        } else {
+            // Emulator or rooted/unlocked test device: must be untrusted, and the debug build must WARN (not block).
+            assertTrue("untrusted device expected, got $verdict", verdict is IntegrityVerdict.Untrusted)
+            assertTrue("warning banner shown on an untrusted device", warned)
         }
     }
 }
