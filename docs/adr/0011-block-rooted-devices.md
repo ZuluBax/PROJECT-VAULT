@@ -23,4 +23,4 @@ Installation itself can't be blocked for sideloaded APKs.
 
 **Tests:** 10 JVM tests on built chains (4 mutation checks caught); on-device check: emulators untrusted
 (Android 10/17); the release build blocks on an emulator (`scripts/e2e-release-blocked-emulator.sh`);
-debug warns (`IntegrityWarningTest`). **Must pass on the owner's Pixel before that phone gets the update.**
+debug warns (`IntegrityWarningTest`). Owner's Pixel 8 Pro: **Trusted** (2026-12-10), then rc2 installed as an update there.
