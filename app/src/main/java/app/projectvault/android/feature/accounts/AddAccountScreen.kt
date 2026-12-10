@@ -1,0 +1,29 @@
+package app.projectvault.android.feature.accounts
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun AddAccountScreen(onScanQr: () -> Unit, onManualEntry: () -> Unit, onBack: () -> Unit) {
+    Scaffold { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("Add account", style = MaterialTheme.typography.headlineMedium)
+            Text("Most websites show a QR code when you turn on two-factor authentication. If you can't scan it, look for \"enter a setup key\" and type that in instead.")
+            Button(onClick = onScanQr, modifier = Modifier.fillMaxWidth()) { Text("Scan QR code") }
+            OutlinedButton(onClick = onManualEntry, modifier = Modifier.fillMaxWidth()) { Text("Enter setup key manually") }
+            TextButton(onClick = onBack) { Text("Cancel") }
+        }
+    }
+}

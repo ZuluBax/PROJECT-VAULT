@@ -15,5 +15,6 @@ kotlin {
 }
 
 dependencies {
+    api(project(":core:totp"))
     testImplementation(libs.junit)
 }

@@ -2,14 +2,14 @@
 
 Scope: offline Android app with no server, no network, no accounts, no cookies and no database
 server, so web checks (HTTPS, CORS, CSRF, headers, cookies, SQL, RLS) are N/A. Full 27-point pass
-with the `secure-by-default` skill in Phase 7. Last updated 2026-12-07 (Phase 1).
+with the `secure-by-default` skill in Phase 7. Last updated 2026-12-10 (Phase 2).
 
 | # | Check | Status | Notes |
 |---|---|---|---|
 | 1 | Authentication | Open | Master password + biometrics (Phase 4) |
 | 2 | Hide keys | OK | No API keys exist. Signing keys are git-ignored (`*.jks`, `*.keystore`, `keystore.properties`) |
 | 3, 4, 7, 9, 10, 13–17, 19 | Web/DB/payment checks | N/A | No web server, browser, database server or payments |
-| 6 | Input validation | Open | otpauth parser + backup parser (Phases 2, 6) |
+| 6 | Input validation | Partly | otpauth parser + manual entry: strict, length-capped, hidden-character and duplicate-parameter checks, fuzz-tested (Phase 2). Backup parser: Phase 6 |
 | 8 | Log suspicious activity | Open | Will log locally without secrets only; release strips `android.util.Log` (R8 rules) |
 | 11 | Env/secrets | OK | `.gitignore` covers `local.properties`, keystores, `.env` |
 | 12 | Rate limiting | Open | Delay after failed unlocks (Phase 4) |
@@ -22,6 +22,8 @@ with the `secure-by-default` skill in Phase 7. Last updated 2026-12-07 (Phase 1)
 | 25 | Revoke leaked keys | N/A | None leaked |
 | 26 | Full review | Open | Phase 7 (OWASP MASVS) |
 | 27 | Test + report | In progress | See TESTING.md |
+
+Permissions: CAMERA only (QR scanning, asked for at the moment of use). The gate caught and blocked `ACCESS_NETWORK_STATE` from camera-view (ADR 0010).
 
 App-specific controls already active: no INTERNET permission (build-enforced), FLAG_SECURE on all
 screens, no Android backup/device transfer, release exports only the launcher, dependency checksums.

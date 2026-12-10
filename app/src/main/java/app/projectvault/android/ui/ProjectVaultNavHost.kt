@@ -15,6 +15,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.projectvault.android.ProjectVaultApplication
+import app.projectvault.android.feature.accounts.AddAccountScreen
+import app.projectvault.android.feature.accounts.ManualEntryScreen
+import app.projectvault.android.feature.accounts.ManualEntryViewModel
+import app.projectvault.android.feature.dashboard.DashboardScreen
+import app.projectvault.android.feature.qrscanner.QrScannerScreen
 
 /**
  * Phase 1 navigation skeleton. Each screen is a placeholder that says which phase fills it in;
@@ -23,6 +31,8 @@ import androidx.navigation.toRoute
 @Composable
 fun ProjectVaultNavHost() {
     val nav = rememberNavController()
+    val container = (LocalContext.current.applicationContext as ProjectVaultApplication).container
+    val backToDashboard: () -> Unit = { nav.popBackStack(Destination.Dashboard, inclusive = false) }
     NavHost(navController = nav, startDestination = Destination.Onboarding) {
         composable<Destination.Onboarding> {
             PlaceholderScreen("Welcome", "Setup and master password: Phase 4", "Continue" to { nav.navigate(Destination.Unlock) })
@@ -36,16 +46,32 @@ fun ProjectVaultNavHost() {
             )
         }
         composable<Destination.Dashboard> {
-            PlaceholderScreen(
-                "Accounts", "Codes, reveal controls and countdowns: Phases 2 and 5",
-                "Add account" to { nav.navigate(Destination.AddAccount) },
-                "Example account" to { nav.navigate(Destination.AccountDetail(accountId = "example")) },
-                "Security centre" to { nav.navigate(Destination.SecurityCentre) },
-                "Settings" to { nav.navigate(Destination.Settings) },
+            DashboardScreen(
+                repository = container.accounts,
+                clock = container.clock,
+                onAddAccount = { nav.navigate(Destination.AddAccount) },
+                onSecurityCentre = { nav.navigate(Destination.SecurityCentre) },
+                onSettings = { nav.navigate(Destination.Settings) },
             )
         }
         composable<Destination.AddAccount> {
-            PlaceholderScreen("Add account", "QR scan and manual entry: Phase 2", "Back" to { nav.popBackStack() })
+            AddAccountScreen(
+                onScanQr = { nav.navigate(Destination.ScanQr) },
+                onManualEntry = { nav.navigate(Destination.ManualEntry) },
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable<Destination.ManualEntry> {
+            val vm = viewModel { ManualEntryViewModel(container.accounts) }
+            ManualEntryScreen(vm, onSaved = backToDashboard, onBack = { nav.popBackStack() })
+        }
+        composable<Destination.ScanQr> {
+            QrScannerScreen(
+                repository = container.accounts,
+                onSaved = backToDashboard,
+                onManualEntry = { nav.navigate(Destination.ManualEntry) { popUpTo(Destination.AddAccount) } },
+                onBack = { nav.popBackStack() },
+            )
         }
         composable<Destination.AccountDetail> { entry ->
             val route = entry.toRoute<Destination.AccountDetail>()

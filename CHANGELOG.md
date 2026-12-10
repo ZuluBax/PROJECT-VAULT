@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (unreleased): Phase 2, code engine and adding accounts
+- RFC 6238 TOTP engine (SHA-1/256/512, 6/8 digits, 10–300 s periods), RFC 4648 Base32, strict `otpauth://` parser.
+- Add accounts by QR scan (CameraX + zxing-cpp, offline) or by typing the setup key; preview before saving.
+- Dashboard: codes hidden by default, revealed one at a time with a countdown, hidden again when you leave the app.
+- Accounts are kept **in memory only** in this version (lost when the app closes); the encrypted vault comes in Phase 3.
+- Security: the setup-key field uses a password keyboard (no autocorrect learning) and blocks copying out; names with hidden/control characters are rejected; secrets never go into saved state.
+
 ## 0.1.0 (unreleased): Phase 1 project skeleton
 - Gradle project: `:app`, `:core:crypto`, `:core:totp`, `:core:vault`, `:core:keystore`. Min Android 10 (API 29), targets Android 17 (API 37).
 - Application ID and code package: `app.projectvault.android` (ADR 0009).

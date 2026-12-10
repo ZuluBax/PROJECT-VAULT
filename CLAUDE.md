@@ -21,5 +21,6 @@ Hard rules (from the spec, never break):
 - Never touch the password slot when handling biometric problems.
 - Tests first for crypto, vault, TOTP and parser code. Never weaken or delete a test to pass.
 - New features outside the spec: explain, give the security impact, and ask first.
+- Secrets never go in navigation arguments, `rememberSaveable` or `SavedStateHandle`: Android can write those to disk.
 - Signing keys never go in the repo or in Google Drive.
 - Load the `secure-by-default` skill for security work; results go in `docs/SECURITY.md`.

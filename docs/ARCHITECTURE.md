@@ -148,8 +148,8 @@ restore never touches the current vault.
 | AES-GCM, HMAC, SecureRandom | Built into Android (`javax.crypto`, Conscrypt) | — | No extra library |
 | Argon2id | **Bouncy Castle `bcprov-jdk18on`** (`Argon2BytesGenerator`), see D3 | MIT-style | Actively maintained; pure Java. Fallback: Argon2Kt (native C reference code, but updates are rare) |
 | Biometrics | `androidx.biometric` **1.1.0** (stable) | Apache-2.0 | 1.4.0 is still beta |
-| Camera | CameraX | Apache-2.0 | Official Google |
-| QR decoding | **zxing-cpp Android wrapper** `io.github.zxing-cpp:android` (3.1.x, July 2026) | Apache-2.0 | Fully offline. See D4 for why not ML Kit |
+| Camera | CameraX `camera-camera2`, `camera-lifecycle`, `camera-compose` (1.7.0) | Apache-2.0 | Official Google. Not `camera-view`: it drags in video + a network permission (ADR 0010) |
+| QR decoding | **zxing-cpp Android wrapper** `io.github.zxing-cpp:android` (3.2.2) | Apache-2.0 | Fully offline, adds no permissions, native libraries 16 KB-aligned (checked). See D4 for why not ML Kit |
 | Serialisation | `kotlinx.serialization` (JSON) | Apache-2.0 | Official JetBrains |
 | TOTP + Base32 | **Written in-house** on top of `javax.crypto.Mac` | — | ~150 lines, verified against RFC 6238 vectors. Not "custom crypto": HMAC comes from the platform |
 | DI | **Manual constructor injection** (one `AppContainer`) | — | See D2 |

@@ -57,6 +57,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.compose)
+    implementation(libs.zxing.cpp)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
@@ -148,8 +152,12 @@ androidComponents {
             group = "verification"
             description = "Fails the build if the merged manifest breaks Project Vault's security rules."
             mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
-            // Add a permission here ONLY with an approved reason. Phase 2: CAMERA. Phase 4: USE_BIOMETRIC.
-            allowedPermissions.set(emptySet())
+            // Add a permission here ONLY with an approved reason. Phase 4 will add USE_BIOMETRIC.
+            allowedPermissions.set(
+                setOf(
+                    "android.permission.CAMERA", // QR scanning (spec §6), asked for only when the user taps "Scan"
+                ),
+            )
             mainActivity.set("app.projectvault.android.MainActivity")
             // Debug-only libraries (debugImplementation) export these for previews and UI tests.
             // They never exist in release builds, where this set is empty.
