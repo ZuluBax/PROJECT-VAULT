@@ -84,7 +84,7 @@ These R-numbers become test cases in TESTING.md. Re-review at Phase 7 against OW
 | R4 | Met | Every-byte tamper tests (vault, vault with biometric slot, backup) |
 | R5 | Met | Absurd KDF settings refused in < 1 s (vault and backup) |
 | R6 | Met on Pixel; Android 10 settings verified on emulator | Key settings read back from Android; end-to-end prompt on Android 10 |
-| R7 | App side met; real invalidation to verify on Pixel | `BiometricRecoveryTest` (password slot byte-identical); emulator doesn't enforce invalidation |
+| R7 | Met | Pixel: real enrolment invalidation handled (owner, 2026-12-10);  `BiometricRecoveryTest` (password slot byte-identical); emulator doesn't enforce invalidation |
 | R8 | Met | FLAG_SECURE (blank screencap), hidden/one-at-a-time/auto-hide/hide-on-leave tests |
 | R9 | Met (best effort, documented) | Sensitive flag + timed clear test |
 | R10 | Met | Auto-lock test incl. wipe; file-picker grace bounded |

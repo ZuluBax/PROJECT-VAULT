@@ -40,7 +40,7 @@ This is a self-assessment, not a certification (spec §15).
 - AAD: slot wraps bound to slot type, vault id, format version (and Keystore alias); vault body and backup bound to their entire headers. Every byte of both files is tamper-tested.
 - Keys: DEK random 256-bit; KEK from Argon2id (64 MiB, 2 passes, 1 lane; 32-byte salt); backup key independent with its own salt. Keys and passwords wiped after use where Kotlin allows.
 - Settings stored per file, range-checked before use (resource exhaustion), upgraded on password change.
-- Known limits (accepted, documented): JVM strings and GC copies can't be wiped; clock-forward skips the in-app throttle; emulator software Keystores don't enforce enrolment invalidation (real phones do; still to verify on the Pixel).
+- Known limits (accepted, documented): JVM strings and GC copies can't be wiped; clock-forward skips the in-app throttle; emulator software Keystores don't enforce enrolment invalidation (confirmed enforced on the Pixel, 2026-12-10).
 
 ## Accepted risks (owner sign-off needed before public release)
 1. Rooted/compromised phones and accessibility-service malware (THREAT_MODEL §4).
@@ -53,4 +53,4 @@ This is a self-assessment, not a certification (spec §15).
 - On-device: full suite on Android 10 and Android 17 emulators (results in TESTING.md); Keystore tests 5/5 on Pixel (Phase 4) and on the Android 10 emulator with a simulated fingerprint (software Keystore: hardware assertion skipped there by design).
 - End-to-end biometrics on Android 10 emulator (`scripts/e2e-biometric-emulator.sh`): setup, auto-lock, fingerprint unlock: pass. Enrolment invalidation: **not enforced by the emulator** (`scripts/e2e-biometric-invalidation-emulator.sh` reports it); app-side recovery tested by `BiometricRecoveryTest`.
 - Logcat search during a full run: 0 hits for secrets/passwords/otpauth. Backup: refused. Crafted intents: ignored. Release manifest: no INTERNET, not debuggable, backup off.
-- **Not verified yet (Pixel needed):** Phases 5–7 on real hardware, enrolment invalidation on real hardware, TalkBack pass, cross-phone backup restore, signed release install.
+- Pixel (2026-12-10): full suite, cross-device restore, signed release install, camera scan and real enrolment invalidation all verified. **Not done:** TalkBack pass (optional).

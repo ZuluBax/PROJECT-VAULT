@@ -17,6 +17,12 @@ and `scripts/e2e-biometric-invalidation-emulator.sh` (Android 10 emulator with P
 Release signing: key in ~/.config/projectvault-signing (never in repo or Drive), see docs/RELEASE.md.
 Vault operations in VaultController must go through `critical { }` (mutex + NonCancellable).
 
+Owner's Pixel 8 Pro: connect over **Wi-Fi debugging** (Wireless debugging, found by mDNS; serial = `ip:port`, which
+changes). Pick it with `adb devices | awk '$2=="device" && $1!~/^emulator/'`, never `adb -d` (USB only).
+The Pixel holds the owner's REAL release install (1.0.0-rc1, real vault): NEVER run `:app:connectedDebugAndroidTest`,
+`pm clear`, uninstall or debug installs there without asking. App UI tests run on emulators. `:core:keystore`
+tests are safe on the Pixel (separate package and key alias).
+
 Read first: `docs/DEVELOPMENT_STATUS.md` ("Where we left off"), then `docs/ARCHITECTURE.md`
 and `docs/THREAT_MODEL.md`. The full requirements are in `docs/PROJECT_SPEC.md` (§15 = rules for Claude).
 

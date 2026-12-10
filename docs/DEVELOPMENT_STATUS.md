@@ -2,17 +2,41 @@
 
 ## Where we left off (2026-12-10)
 
-**Stage: 1.0.0-rc1 installed on the Pixel. All automated checks pass on the Pixel and both emulators. Remaining: 3 hands-on checks
-(items 3, 5, 7 below), then the owner's trial period (docs/RELEASE.md §4).**
+**Stage: Definition of Done met (spec §14) for release candidate 1.0.0-rc1. The owner is now running the trial
+(docs/RELEASE.md §4) on the Pixel. Optional still open: TalkBack pass.**
+
+The Pixel now holds the owner's real install: app UI tests run on emulators only (see CLAUDE.md).
+
+## Definition of Done (spec §14)
+| Item | Status | Evidence |
+|---|---|---|
+| Works on Android 10 or newer | Done | Android 10 + 17 emulators, Pixel 8 Pro (Android 17) |
+| TOTP passes reference tests | Done | RFC 6238/4226 + independent vectors |
+| QR scanning works | Done | Decoder tests on device; owner scanned a QR on the Pixel, codes matched another authenticator |
+| Manual account creation works | Done | `ManualEntryFlowTest` (Pixel + emulators) |
+| AES-256-GCM vault encryption works | Done | `VaultTest`, `VaultOnDeviceTest` |
+| Argon2id derivation works | Done | RFC 9106 vector, Pixel benchmark |
+| Master password authentication works | Done | `UnlockTest`, manual |
+| Biometric authentication works | Done | Owner on Pixel; e2e script on Android 10 |
+| Biometric recovery works | Done | Owner added a fingerprint on the Pixel: reset explained, password worked; `BiometricRecoveryTest` |
+| Individual code visibility works | Done | `DashboardTest`, `ManualEntryFlowTest` |
+| Automatic locking works | Done | `AutoLockTest`, owner on Pixel |
+| Manual encrypted backups work | Done | `BackupTest`, `BackupRestoreFlowTest` |
+| Backup restoration works | Done | Cross-device: Pixel → Android 10 emulator |
+| Works offline | Done | No INTERNET permission (build gate) |
+| No secrets in logs | Done | 0 logging calls; logcat search 0 hits |
+| Excluded from Android backups | Done | `bmgr`: "Backup is not allowed" |
+| No unresolved critical/high issues | Done | docs/SECURITY.md, MASVS.md |
+| Release build passes acceptance tests | Done | Signed release e2e on Android 10; installed on Pixel |
 
 ## Pixel checklist (do together when the phone connects)
 1. ~~Full test suite on the Pixel~~ **Done 2026-12-10:** app 29/29, Keystore 5/5.
 2. ~~Phase 4 vault-header check~~ **Done:** both slots present.
-3. Phase 2 camera scan of the test QR.
+3. ~~Camera scan~~ **Done (owner, 2026-12-10):** codes matched another authenticator.
 4. ~~Cross-device restore~~ **Done:** Pixel → Android 10 emulator, all accounts and codes correct.
 5. TalkBack hands-on pass.
 6. ~~Install the signed release~~ **Done:** 1.0.0-rc1 on the Pixel. Next: the owner's trial (RELEASE.md §4).
-7. Enrolment invalidation on real hardware: add a fingerprint in Settings → open the app → it must say fingerprint unlock was reset → unlock with password → remove the extra fingerprint.
+7. ~~Enrolment invalidation on real hardware~~ **Done (owner):** reset explained, password unlock worked.
 8. Back up the signing key folder `~/.config/projectvault-signing/` somewhere offline and private.
 
 ## Phased plan (spec §12)
@@ -26,4 +50,4 @@
 | 5 | Full UI, hide/reveal, settings, themes, accessibility | No accidental code exposure | **Done** (emulators) |
 | 6 | Encrypted backup + restore | Failed restore leaves vault intact | **Done** (emulator; cross-phone restore pending) |
 | 7 | Hardening, MASVS, dependency scan, permissions, logs, SECURITY.md full pass | No open critical/high | **Done**: none open (SECURITY.md, MASVS.md) |
-| 8 | Signed release, personal use alongside current authenticator | Stable | **Built** (1.0.0-rc1 signed); install + trial on Pixel pending |
+| 8 | Signed release, personal use alongside current authenticator | Stable | **Installed** (1.0.0-rc1); owner trial in progress |
