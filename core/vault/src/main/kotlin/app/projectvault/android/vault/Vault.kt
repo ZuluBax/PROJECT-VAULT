@@ -34,21 +34,35 @@ class BiometricSlotInfo(val keyAlias: String, val iv: ByteArray)
 class BiometricSlotFailedException : VaultException("biometric unlock unavailable")
 
 /** Creates and opens the vault (envelope encryption, ADR 0001). One instance per app. */
-class VaultManager internal constructor(private val store: VaultStore, private val kdfParams: Argon2Params) {
-    /** The app's constructor: always the production Argon2 settings. (Tests in this module may pass cheaper ones.) */
-    constructor(store: VaultStore) : this(store, Argon2Params.DEFAULT)
+class VaultManager internal constructor(private val store: VaultStore, private val kdfParamsProvider: () -> Argon2Params) {
+    /** Default (Standard) settings. */
+    constructor(store: VaultStore) : this(store, { Argon2Params.DEFAULT })
+
+    /** Tests may pass cheaper fixed settings. */
+    internal constructor(store: VaultStore, kdfParams: Argon2Params) : this(store, { kdfParams })
+
+    private val kdfParams: Argon2Params get() = kdfParamsProvider()
+
+    companion object {
+        /** The app's factory: picks Standard or Maximum each time, from a live setting (Feature 4). */
+        fun forApp(store: VaultStore, highSecurity: () -> Boolean): VaultManager =
+            VaultManager(store) { if (highSecurity()) Argon2Params.MAXIMUM else Argon2Params.DEFAULT }
+    }
 
     fun exists(): Boolean = store.exists()
 
+    /** Erases the vault from disk. Used by the opt-in wipe-after-failed-attempts feature. */
+    fun deleteVault() = store.delete()
+
     fun create(password: CharSequence): VaultSession {
         if (store.exists()) throw VaultAlreadyExistsException()
-        PasswordPolicy.check(password)
+        PasswordPolicy.checkStrength(password)
         store.discardLeftovers()
         val dek = CryptoRandom.bytes(AesGcm.KEY_LENGTH)
         val vaultId = CryptoRandom.bytes(VaultFormat.VAULT_ID_LENGTH)
         try {
             val slot = PasswordSlots.create(dek, password, kdfParams, vaultId)
-            val session = VaultSession(store, kdfParams, vaultId, slot, null, dek.copyOf(), mutableListOf())
+            val session = VaultSession(store, kdfParamsProvider, vaultId, slot, null, dek.copyOf(), mutableListOf())
             session.save(session.accountsInternal, slot, null, checkPassword = password)
             return session
         } finally {
@@ -96,7 +110,7 @@ class VaultManager internal constructor(private val store: VaultStore, private v
         }
         try {
             val accounts = VaultBody.decode(plaintext)
-            return VaultSession(store, kdfParams, file.vaultId, file.passwordSlot, file.biometricSlot, dek, accounts.toMutableList())
+            return VaultSession(store, kdfParamsProvider, file.vaultId, file.passwordSlot, file.biometricSlot, dek, accounts.toMutableList())
         } catch (e: VaultException) {
             dek.fill(0)
             throw e
@@ -151,7 +165,7 @@ internal object PasswordSlots {
 class VaultSession internal constructor(
     private val store: VaultStore,
     /** The app's current Argon2 settings: always used for NEW slots, so weaker old settings get upgraded. */
-    private val kdfParams: Argon2Params,
+    private val kdfParamsProvider: () -> Argon2Params,
     private val vaultId: ByteArray,
     private var passwordSlot: PasswordSlot,
     private var biometricSlot: BiometricSlot?,
@@ -213,9 +227,9 @@ class VaultSession internal constructor(
     }
 
     /** Spec §7.1. Uses the app's Argon2 settings ([kdfParams]) unless a test passes cheaper ones. */
-    fun exportBackup(backupPassword: CharSequence): ByteArray = exportBackup(backupPassword, kdfParams)
+    fun exportBackup(backupPassword: CharSequence): ByteArray = exportBackup(backupPassword, kdfParamsProvider())
     internal fun exportBackup(backupPassword: CharSequence, params: Argon2Params): ByteArray {
-        PasswordPolicy.check(backupPassword)
+        PasswordPolicy.checkStrength(backupPassword)
         val (slot, accounts) = synchronized(this) { checkOpen(); passwordSlot to accountsInternal.toList() }
         val sameAsMaster = try {
             PasswordSlots.unwrap(slot, backupPassword, vaultId).fill(0)
@@ -299,10 +313,10 @@ class VaultSession internal constructor(
     @Synchronized
     fun changePassword(current: CharSequence, new: CharSequence) {
         checkOpen()
-        PasswordPolicy.check(new)
+        PasswordPolicy.checkStrength(new)
         // Proves the current password: a wrong one fails GCM authentication and throws WrongPasswordException.
         PasswordSlots.unwrap(passwordSlot, current, vaultId).fill(0)
-        val newSlot = PasswordSlots.create(dek, new, kdfParams, vaultId)
+        val newSlot = PasswordSlots.create(dek, new, kdfParamsProvider(), vaultId)
         save(accountsInternal, newSlot, biometricSlot, checkPassword = new)
         passwordSlot = newSlot
     }
@@ -312,7 +326,7 @@ class VaultSession internal constructor(
     /** How strongly the master password is stretched (for the security report). No secrets. */
     val passwordProtection: KdfSummary
         @Synchronized get() = passwordSlot.params.let {
-            KdfSummary(it.memoryKiB / 1024, it.iterations, it.memoryKiB >= kdfParams.memoryKiB && it.iterations >= kdfParams.iterations)
+            KdfSummary(it.memoryKiB / 1024, it.iterations, it.memoryKiB >= kdfParamsProvider().memoryKiB && it.iterations >= kdfParamsProvider().iterations)
         }
 
     /**

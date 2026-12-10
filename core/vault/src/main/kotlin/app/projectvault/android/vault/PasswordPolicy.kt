@@ -10,4 +10,11 @@ object PasswordPolicy {
         if (length < MIN_LENGTH) throw PasswordPolicyException(PasswordPolicyException.Reason.TOO_SHORT)
         if (length > MAX_LENGTH) throw PasswordPolicyException(PasswordPolicyException.Reason.TOO_LONG)
     }
+
+    /** Length check plus a block on weak/common passwords (the password is the vault's only gate). */
+    fun checkStrength(password: CharSequence) {
+        check(password)
+        val assessment = PasswordStrength.evaluate(password)
+        if (assessment.blocked) throw WeakPasswordException(assessment.reasons)
+    }
 }

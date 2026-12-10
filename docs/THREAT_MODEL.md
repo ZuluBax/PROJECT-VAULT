@@ -82,7 +82,7 @@ These R-numbers become test cases in TESTING.md. Re-review at Phase 7 against OW
 | Req | Status | Evidence (details in TESTING.md) |
 |---|---|---|
 | R1 | Met | No plaintext on disk (vault test, on-device test) |
-| R2 | Met | Argon2id 64 MiB/2 passes, benchmarked; RFC 9106 + independent vectors |
+| R2 | Met, strengthened | Argon2id 64 MiB/2 (opt. /4); weak/common passwords rejected at creation (10k blocklist + patterns) + strength meter (ADR 0013) |
 | R3 | Met | Persisted throttle; correct password refused during wait |
 | R4 | Met | Every-byte tamper tests (vault, vault with biometric slot, backup) |
 | R5 | Met | Absurd KDF settings refused in < 1 s (vault and backup) |

@@ -21,5 +21,8 @@ class PasswordPolicyException(val reason: Reason) : VaultException("password rej
     enum class Reason { TOO_SHORT, TOO_LONG }
 }
 
+/** The password is too weak or too common to protect the vault. [reasons] are shown to the user. */
+class WeakPasswordException(val reasons: List<String>) : VaultException("password too weak")
+
 /** The phone couldn't spare the memory for Argon2id. */
 class NotEnoughMemoryException : VaultException("not enough memory to unlock")

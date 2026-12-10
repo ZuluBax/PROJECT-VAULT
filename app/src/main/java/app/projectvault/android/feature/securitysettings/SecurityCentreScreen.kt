@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.input.TextFieldState
@@ -13,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -20,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,6 +34,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.projectvault.android.data.AppPreferences
+import app.projectvault.android.data.KdfProfile
+import app.projectvault.android.data.WIPE_OPTIONS
 import app.projectvault.android.data.AuthOutcome
 import app.projectvault.android.data.LockTimeout
 import app.projectvault.android.data.VaultController
@@ -38,6 +43,7 @@ import app.projectvault.android.security.findFragmentActivity
 import app.projectvault.android.security.showBiometricPrompt
 import app.projectvault.android.security.strongBiometricsAvailable
 import app.projectvault.android.ui.components.PasswordField
+import app.projectvault.android.ui.components.PasswordStrengthMeter
 import app.projectvault.android.ui.components.message
 import kotlinx.coroutines.launch
 
@@ -122,6 +128,7 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
             Text("Change master password", style = MaterialTheme.typography.titleMedium)
             PasswordField(current, "Current password", "current-password")
             PasswordField(newPw, "New password", "change-new-password")
+            PasswordStrengthMeter(newPw.text)
             PasswordField(confirm, "Type the new password again", "change-confirm-password")
             pwMessage?.let { Text(it) }
             Button(enabled = !working, onClick = {
@@ -152,6 +159,41 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
                 ) {
                     RadioButton(selected = timeout == option, onClick = null)
                     Text(option.label)
+                }
+            }
+            HorizontalDivider()
+            // ---- Encryption strength (Feature 4)
+            var kdf by remember { mutableStateOf(preferences.kdfProfile) }
+            Text("Encryption strength", style = MaterialTheme.typography.titleMedium)
+            KdfProfile.entries.forEach { option ->
+                Row(
+                    Modifier.selectable(selected = kdf == option, role = Role.RadioButton, onClick = { kdf = option; preferences.kdfProfile = option }),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { RadioButton(selected = kdf == option, onClick = null); Text(option.label) }
+            }
+            Text(
+                "Maximum makes unlocking a little slower but harder to guess. New or changed passwords use this. " +
+                    "To upgrade your current vault now, change your master password above (keeping the same one is fine).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            HorizontalDivider()
+            // ---- Erase after too many wrong attempts (Feature 3, opt-in)
+            var wipe by remember { mutableIntStateOf(preferences.wipeAfterFailures) }
+            Text("Erase the vault after wrong passwords", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "A strong protection for a lost or stolen phone — but if you forget your password and have no backup, your accounts are gone for good.",
+                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+            )
+            if (preferences.lastBackupAt == 0L && wipe == 0) {
+                Text("Make a backup first (Backup & restore) before turning this on.", style = MaterialTheme.typography.bodySmall)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WIPE_OPTIONS.forEach { n ->
+                    FilterChip(
+                        selected = wipe == n,
+                        onClick = { wipe = n; preferences.wipeAfterFailures = n },
+                        label = { Text(if (n == 0) "Off" else "$n tries") },
+                    )
                 }
             }
             HorizontalDivider()

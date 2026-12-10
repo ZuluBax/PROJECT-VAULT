@@ -39,6 +39,7 @@ import app.projectvault.android.data.BackupOutcome
 import app.projectvault.android.data.RestoreCheck
 import app.projectvault.android.data.VaultController
 import app.projectvault.android.ui.components.PasswordField
+import app.projectvault.android.ui.components.PasswordStrengthMeter
 import app.projectvault.android.vault.PasswordPolicy
 import app.projectvault.android.vault.PasswordPolicyException
 import app.projectvault.android.vault.VaultBackup
@@ -96,6 +97,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                     }
                 }
                 BackupOutcome.SameAsMaster -> "Use a different password from your master password."
+                is BackupOutcome.Weak -> outcome.reasons.firstOrNull() ?: "Choose a stronger backup password."
                 is BackupOutcome.Rejected -> if (outcome.reason == PasswordPolicyException.Reason.TOO_SHORT) "Use at least ${PasswordPolicy.MIN_LENGTH} characters." else "That password is too long."
                 BackupOutcome.OutOfMemory -> "Your phone ran short of memory. Close other apps and try again."
             }
@@ -139,6 +141,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
             Text("Create an encrypted backup", style = MaterialTheme.typography.titleMedium)
             Text("Choose a backup password that's different from your master password. Without it, the backup can't be opened, by anyone.")
             PasswordField(backupPw, "Backup password", "backup-password")
+            PasswordStrengthMeter(backupPw.text)
             PasswordField(backupConfirm, "Type it again", "backup-confirm")
             exportMessage?.let { Text(it, modifier = Modifier.testTag("export-message")) }
             if (working) {

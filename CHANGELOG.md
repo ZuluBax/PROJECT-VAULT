@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc6 (2026-12-10): security hardening
+- Stronger passwords: weak or very common master/backup passwords are now refused, with a live strength
+  meter and a nudge toward passphrases.
+- Locks the moment the screen turns off (not only when you leave the app).
+- Optional "erase after N wrong passwords" for a lost/stolen phone (off by default; needs a backup).
+- Optional "Maximum" encryption strength (slower unlock, harder to guess) in Security.
+
 ## 1.0.0-rc5 (2026-12-10): penetration test and a memory-hygiene fix
 - Ran a full penetration test (docs/PENTEST.md): every attack that doesn't need root with the app
   already unlocked was resisted, including all attacks available to ordinary malware on the phone.

@@ -3,6 +3,7 @@ package app.projectvault.android
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,7 +30,8 @@ class OnboardingTest {
         rule.onNodeWithTag("new-password").performTextInput("too short")
         rule.onNodeWithTag("confirm-password").performTextInput("too short")
         rule.onNodeWithTag("password-continue").performClick()
-        rule.onNodeWithText("Use at least 12 characters.").assertExists()
+        // The live strength meter also shows this hint, so there can be more than one node with it.
+        assertTrue(rule.onAllNodesWithText("Use at least 12 characters.").fetchSemanticsNodes().isNotEmpty())
 
         rule.onNodeWithTag("new-password").performTextInput(" but now long enough")
         rule.onNodeWithTag("confirm-password").performTextInput(" but different")

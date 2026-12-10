@@ -36,6 +36,8 @@ import app.projectvault.android.security.findFragmentActivity
 import app.projectvault.android.security.showBiometricPrompt
 import app.projectvault.android.security.strongBiometricsAvailable
 import app.projectvault.android.ui.components.PasswordField
+import app.projectvault.android.ui.components.PasswordStrengthMeter
+import app.projectvault.android.vault.PasswordStrength
 import app.projectvault.android.ui.components.message
 import app.projectvault.android.vault.PasswordPolicy
 import kotlinx.coroutines.launch
@@ -73,12 +75,14 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     Text("Create your master password", style = MaterialTheme.typography.headlineMedium)
                     Text("At least ${PasswordPolicy.MIN_LENGTH} characters. A short sentence or several random words is strong and easier to remember than symbols.")
                     PasswordField(password, "Master password", "new-password")
+                    PasswordStrengthMeter(password.text)
                     PasswordField(confirm, "Type it again", "confirm-password")
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Button(onClick = {
                         val p = password.text.toString()
                         error = when {
                             p.codePointCount(0, p.length) < PasswordPolicy.MIN_LENGTH -> "Use at least ${PasswordPolicy.MIN_LENGTH} characters."
+                            PasswordStrength.evaluate(p).blocked -> PasswordStrength.evaluate(p).reasons.firstOrNull() ?: "Choose a stronger password."
                             p != confirm.text.toString() -> "The two passwords don't match."
                             else -> null
                         }

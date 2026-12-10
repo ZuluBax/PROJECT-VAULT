@@ -1,0 +1,3 @@
+Common-password blocklist source: SecLists (github.com/danielmiessler/SecLists),
+Passwords/Common-Credentials/10k-most-common.txt, downloaded 2026-12-10. Licence: MIT.
+Stored lowercased, de-duplicated and gzip-compressed. Used only to REJECT weak master/backup passwords.

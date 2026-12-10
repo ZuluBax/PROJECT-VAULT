@@ -14,6 +14,7 @@ import app.projectvault.android.vault.PasswordPolicyException
 import app.projectvault.android.vault.UnsupportedVaultVersionException
 import app.projectvault.android.vault.VaultCorruptedException
 import app.projectvault.android.vault.VaultManager
+import app.projectvault.android.vault.WeakPasswordException
 import app.projectvault.android.vault.VaultSession
 import app.projectvault.android.vault.WrongPasswordException
 import javax.crypto.Cipher
@@ -43,16 +44,20 @@ sealed interface AuthOutcome {
     data object WrongPassword : AuthOutcome
     data class Throttled(val seconds: Long) : AuthOutcome
     data class PasswordRejected(val reason: PasswordPolicyException.Reason) : AuthOutcome
+    data class WeakPassword(val reasons: List<String>) : AuthOutcome
     data object Damaged : AuthOutcome
     data object NewerVersion : AuthOutcome
     data object OutOfMemory : AuthOutcome
     data object BiometricUnavailable : AuthOutcome
+    /** The vault was erased after too many wrong passwords (opt-in). */
+    data object Wiped : AuthOutcome
 }
 
 sealed interface BackupOutcome {
     class Created(val bytes: ByteArray) : BackupOutcome
     data object SameAsMaster : BackupOutcome
     data class Rejected(val reason: PasswordPolicyException.Reason) : BackupOutcome
+    data class Weak(val reasons: List<String>) : BackupOutcome
     data object OutOfMemory : BackupOutcome
 }
 
@@ -124,6 +129,8 @@ class VaultController(
                 AuthOutcome.Success
             } catch (e: PasswordPolicyException) {
                 AuthOutcome.PasswordRejected(e.reason)
+            } catch (e: WeakPasswordException) {
+                AuthOutcome.WeakPassword(e.reasons)
             } catch (_: NotEnoughMemoryException) {
                 AuthOutcome.OutOfMemory
             }
@@ -131,9 +138,31 @@ class VaultController(
     }
 
     suspend fun unlockWithPassword(password: CharSequence): AuthOutcome = critical {
-        guarded { manager.unlock(password) }.also { outcome ->
-            if (outcome == AuthOutcome.Success) removeDeadBiometricSlot()
+        val outcome = guarded { manager.unlock(password) }
+        when {
+            outcome == AuthOutcome.Success -> { removeDeadBiometricSlot(); outcome }
+            // A wrong password was recorded. If the opt-in wipe threshold is reached, erase the vault.
+            (outcome is AuthOutcome.WrongPassword || outcome is AuthOutcome.Throttled) && wipeThresholdReached() -> {
+                wipeVault(); AuthOutcome.Wiped
+            }
+            else -> outcome
         }
+    }
+
+    private fun wipeThresholdReached(): Boolean {
+        val threshold = prefs.wipeAfterFailures
+        return threshold > 0 && throttle.failureCount() >= threshold
+    }
+
+    /** Erases the vault and the biometric key after too many wrong passwords (opt-in, Feature 3). */
+    private fun wipeVault() {
+        session?.close(); session = null
+        manager.deleteVault()
+        runCatching { keys.deleteKey() }.getOrNull()
+        throttle.recordSuccess() // reset the counter; there is nothing left to guess
+        biometricWasReset = false
+        _accounts.value = emptyList()
+        _state.value = VaultState.NoVault
     }
 
     fun startBiometricUnlock(): BiometricStart {
@@ -206,6 +235,9 @@ class VaultController(
 
     fun onAppForeground() { pendingLock?.cancel() }
 
+    /** The screen turned off. Lock immediately (ignores the auto-lock timeout): a strong "away" signal. */
+    fun onScreenOff() { if (session != null) lock() }
+
     /** Call just before opening the system file picker (backup/restore). One use, at most [seconds]. */
     fun expectBackgroundFor(seconds: Int = 120) {
         backgroundGraceUntil = android.os.SystemClock.elapsedRealtime() + seconds * 1000L
@@ -223,6 +255,8 @@ class VaultController(
                 BackupOutcome.SameAsMaster
             } catch (e: PasswordPolicyException) {
                 BackupOutcome.Rejected(e.reason)
+            } catch (e: WeakPasswordException) {
+                BackupOutcome.Weak(e.reasons)
             } catch (_: NotEnoughMemoryException) {
                 BackupOutcome.OutOfMemory
             }
@@ -364,6 +398,8 @@ class VaultController(
     val biometricEnabled: Boolean get() = session?.hasBiometric == true
 
     val passwordProtection get() = session?.passwordProtection
+    val wipeAfterFailures: Int get() = prefs.wipeAfterFailures
+    val failedAttempts: Int get() = throttle.failureCount()
 
     fun biometricKeyDescription(): BiometricKeys.KeyDescription? = runCatching { keys.describeKey() }.getOrNull()
 
@@ -415,6 +451,8 @@ class VaultController(
                 if (next > 0) AuthOutcome.Throttled(next) else AuthOutcome.WrongPassword
             } catch (e: PasswordPolicyException) {
                 AuthOutcome.PasswordRejected(e.reason)
+            } catch (e: WeakPasswordException) {
+                AuthOutcome.WeakPassword(e.reasons)
             } catch (_: VaultCorruptedException) {
                 AuthOutcome.Damaged
             } catch (_: UnsupportedVaultVersionException) {

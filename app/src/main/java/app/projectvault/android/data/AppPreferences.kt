@@ -17,6 +17,15 @@ enum class LockTimeout(val seconds: Int, val label: String) {
 
 enum class ThemeMode(val label: String) { SYSTEM("Follow system"), LIGHT("Light"), DARK("Dark") }
 
+/** Password-stretching strength (Feature 4). MAXIMUM is slower to unlock but harder to brute-force. */
+enum class KdfProfile(val label: String) {
+    STANDARD("Standard (faster unlock)"),
+    MAXIMUM("Maximum (slower unlock, stronger)"),
+}
+
+/** How many wrong master passwords before the vault is erased (Feature 3). 0 = never (default). */
+val WIPE_OPTIONS = listOf(0, 10, 20, 30)
+
 /** How long a revealed code stays visible (spec §2.1, default 30 s). */
 val REVEAL_SECONDS_OPTIONS = listOf(10, 30, 60)
 /** How long a copied code stays on the clipboard (spec §2.1: short and configurable). */
@@ -55,6 +64,15 @@ class AppPreferences(context: Context) {
         get() = prefs.getLong(KEY_LAST_BACKUP, 0)
         set(value) { prefs.edit { putLong(KEY_LAST_BACKUP, value) } }
 
+    var kdfProfile: KdfProfile
+        get() = KdfProfile.entries.firstOrNull { it.name == prefs.getString(KEY_KDF, null) } ?: KdfProfile.STANDARD
+        set(value) { prefs.edit { putString(KEY_KDF, value.name) } }
+
+    /** 0 = disabled. When > 0, the vault is erased after this many consecutive wrong master passwords. */
+    var wipeAfterFailures: Int
+        get() = prefs.getInt(KEY_WIPE, 0).takeIf { it in WIPE_OPTIONS } ?: 0
+        set(value) { require(value in WIPE_OPTIONS); prefs.edit { putInt(KEY_WIPE, value) } }
+
     /** commit (not apply): a failed attempt is on disk before the result is shown, so killing the app can't undo it. */
     @SuppressLint("ApplySharedPref") // deliberate, see above
     val throttleStore = object : UnlockThrottle.Store {
@@ -71,6 +89,8 @@ class AppPreferences(context: Context) {
         private const val KEY_LOCK_TIMEOUT = "lock_timeout"
         private const val KEY_THEME = "theme"
         private const val KEY_LAST_BACKUP = "last_backup_at"
+        private const val KEY_KDF = "kdf_profile"
+        private const val KEY_WIPE = "wipe_after_failures"
         private const val KEY_REVEAL = "reveal_seconds"
         private const val KEY_CLIPBOARD = "clipboard_seconds"
         private const val KEY_FAILURES = "unlock_failures"

@@ -26,6 +26,8 @@ class UnlockThrottle(private val store: Store, private val clockMillis: () -> Lo
         store.lastFailureAtMillis = clockMillis()
     }
 
+    fun failureCount(): Int = store.failures
+
     fun recordSuccess() {
         store.failures = 0
         store.lastFailureAtMillis = 0

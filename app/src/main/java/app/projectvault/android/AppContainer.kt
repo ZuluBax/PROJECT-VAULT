@@ -1,7 +1,10 @@
 package app.projectvault.android
 
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -26,7 +29,7 @@ class AppContainer(context: Context) {
     /** noBackupFilesDir: Android never includes it in cloud backup or device transfer (threat model R13). */
     val vaultDirectory = File(context.noBackupFilesDir, "vault")
     val vault = VaultController(
-        manager = VaultManager(VaultStore(vaultDirectory)),
+        manager = VaultManager.forApp(VaultStore(vaultDirectory)) { preferences.kdfProfile == app.projectvault.android.data.KdfProfile.MAXIMUM },
         keys = BiometricKeys(),
         throttle = UnlockThrottle(preferences.throttleStore) { System.currentTimeMillis() },
         prefs = preferences,
@@ -48,5 +51,15 @@ class ProjectVaultApplication : Application() {
             override fun onStart(owner: LifecycleOwner) = container.vault.onAppForeground()
             override fun onStop(owner: LifecycleOwner) = container.vault.onAppBackground()
         })
+        // Lock immediately when the screen turns off: a strong "the user walked away" signal, stronger than
+        // the auto-lock timeout. A runtime receiver (not in the manifest), so nothing is exported.
+        registerReceiver(
+            object : BroadcastReceiver() {
+                override fun onReceive(c: Context?, intent: Intent?) {
+                    if (intent?.action == Intent.ACTION_SCREEN_OFF) container.vault.onScreenOff()
+                }
+            },
+            IntentFilter(Intent.ACTION_SCREEN_OFF),
+        )
     }
 }

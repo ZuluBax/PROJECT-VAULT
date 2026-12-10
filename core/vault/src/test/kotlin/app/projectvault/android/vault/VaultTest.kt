@@ -62,7 +62,11 @@ class VaultTest {
     @Test fun passwordPolicy() {
         assertThrows(PasswordPolicyException::class.java) { manager().create("elevenchars") }
         assertFalse(File(dir, "vault.pv").exists())
-        manager().create("twelve chars").close() // exactly 12 is fine
+        // Weak/common passwords are rejected by the core, not just the UI.
+        assertThrows(WeakPasswordException::class.java) { manager().create("password1234") }
+        assertThrows(WeakPasswordException::class.java) { manager().create("aaaaaaaaaaaa") }
+        assertFalse(File(dir, "vault.pv").exists())
+        manager().create("twelve chars here please").close() // a non-common 12+ passphrase is fine
     }
 
     // ---- R1: unreadable without the password ------------------------------------------------
@@ -214,6 +218,14 @@ class VaultTest {
         VaultManager(VaultStore(dir), newer).unlock(password).use { it.changePassword(password, "a brand new pass phrase") }
         assertEquals(newer, VaultFormat.decode(fileBytes()).passwordSlot.params)
         VaultManager(VaultStore(dir), newer).unlock("a brand new pass phrase").close()
+    }
+
+    @Test fun changePasswordRejectsWeakNewPassword() {
+        manager().create(password).use { s ->
+            assertThrows(WeakPasswordException::class.java) { s.changePassword(password, "123456789012") }
+            assertThrows(WeakPasswordException::class.java) { s.changePassword(password, "qwertyuiop12") } // gitleaks:allow (weak test password)
+        }
+        manager().unlock(password).close() // unchanged
     }
 
     @Test fun changePasswordRequiresCurrentPassword() {

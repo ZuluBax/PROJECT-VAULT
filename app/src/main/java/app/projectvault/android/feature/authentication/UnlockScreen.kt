@@ -85,6 +85,15 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
             if (state.biometricWasReset) {
                 Text("Fingerprint unlock was reset because your phone's fingerprints or screen lock changed. Unlock with your master password.")
             }
+            val wipeAfter = remember { controller.wipeAfterFailures }
+            if (wipeAfter > 0) {
+                val left = (wipeAfter - controller.failedAttempts).coerceAtLeast(0)
+                Text(
+                    "This vault erases itself after $wipeAfter wrong passwords ($left left).",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             PasswordField(password, "Master password", "unlock-password")
             message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("unlock-message")) }
             if (waitSeconds > 0) Text("Try again in ${formatWait(waitSeconds)}.")

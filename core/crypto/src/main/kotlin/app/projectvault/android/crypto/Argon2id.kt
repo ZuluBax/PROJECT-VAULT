@@ -15,6 +15,13 @@ data class Argon2Params(val memoryKiB: Int, val iterations: Int, val parallelism
          */
         val DEFAULT = Argon2Params(memoryKiB = 64 * 1024, iterations = 2, parallelism = 1)
 
+        /**
+         * Optional "maximum security" profile: same 64 MiB memory (so it works wherever DEFAULT does,
+         * no extra out-of-memory risk) but double the passes, so unlocking costs roughly twice as much
+         * (~1.7 s vs ~0.9 s on a Pixel 8 Pro) and guessing is twice as expensive.
+         */
+        val MAXIMUM = Argon2Params(memoryKiB = 64 * 1024, iterations = 4, parallelism = 1)
+
         /** Accepted when READING a file. Anything outside is refused before running (threat model R5). */
         val ALLOWED_MEMORY_KIB = 8..1024 * 1024
         val ALLOWED_ITERATIONS = 1..16

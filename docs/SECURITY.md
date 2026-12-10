@@ -1,13 +1,13 @@
 # Security status
 
-Last updated 2026-12-10 (Phase 7 full pass + penetration test, see docs/PENTEST.md). Scope: offline Android app with no server, no network
+Last updated 2026-12-10 (+ security-hardening features, ADR 0013). Scope: offline Android app with no server, no network
 access, no accounts, no cookies, no database server and no payments, so the web/server checks are N/A.
 Companion documents: [THREAT_MODEL.md](THREAT_MODEL.md) (R1–R24), [MASVS.md](MASVS.md), [TESTING.md](TESTING.md).
 This is a self-assessment, not a certification (spec §15).
 
 | # | Check | Status | Notes |
 |---|---|---|---|
-| 1 | Authentication | OK | Master password (≥ 12 chars, Argon2id 64 MiB/2) + optional strong biometrics via a Keystore key (StrongBox on Pixel). One message for any wrong password. |
+| 1 | Authentication | OK | Master password (≥ 12 chars, weak/common rejected via a 10k blocklist + pattern checks, optional Maximum Argon2id 64 MiB/4) + optional strong biometrics via a Keystore key (StrongBox on Pixel). One message for any wrong password. |
 | 2 | Hide API keys | N/A / OK | No API keys exist. Signing keys live outside the repo and outside Google Drive (Phase 8); `.gitignore` blocks keystores and `keystore.properties`. |
 | 3 | Lock the database | N/A | No database server. Local vault is encrypted (check 1, MASVS-STORAGE-1). |
 | 4 | HTTPS | N/A | No network access (INTERNET permission blocked by the build gate). |
@@ -17,7 +17,7 @@ This is a self-assessment, not a certification (spec §15).
 | 9 | Lock admin routes | N/A | No admin functions. |
 | 10 | Parameterised queries | N/A | No SQL. |
 | 11 | Env variables / secrets | OK | `local.properties`, keystores, `keystore.properties`, `.env` git-ignored; signing config read from a path outside the repo. |
-| 12 | Rate limiting | OK | 5 free attempts, then 30 s doubling to 15 min, persisted with `commit()`; applies to unlock, password check and change. Clock-forward bypass documented; Argon2 (~1 s/guess) is the main defence. |
+| 12 | Rate limiting + optional wipe | OK | 5 free attempts, then 30 s doubling to 15 min; optional erase-after-N-wrong (ADR 0013); persisted with `commit()`; applies to unlock, password check and change. Clock-forward bypass documented; Argon2 (~1 s/guess) is the main defence. |
 | 13 | CORS | N/A | No server. |
 | 14 | Security headers | N/A | No web pages. Android equivalents: FLAG_SECURE, tapjacking filter, exported-component gate. |
 | 15 | Secure cookies | N/A | No cookies. |

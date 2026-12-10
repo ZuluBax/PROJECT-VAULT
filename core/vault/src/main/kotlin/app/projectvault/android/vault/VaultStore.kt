@@ -53,6 +53,12 @@ class VaultStore(private val directory: File) {
         tempFile.delete()
     }
 
+    /** Erases the vault from disk (the wipe-after-failures feature). */
+    fun delete() {
+        file.delete()
+        tempFile.delete()
+    }
+
     /**
      * Makes the rename itself durable. Best effort: some file systems refuse to open a directory
      * for syncing. The rename is still atomic; at worst a power cut right now restores the previous
