@@ -50,6 +50,11 @@ class AppPreferences(context: Context) {
         get() = prefs.getInt(KEY_CLIPBOARD, 30).takeIf { it in CLIPBOARD_SECONDS_OPTIONS } ?: 30
         set(value) { require(value in CLIPBOARD_SECONDS_OPTIONS); prefs.edit { putInt(KEY_CLIPBOARD, value) } }
 
+    /** When the last backup was saved and checked (epoch seconds; 0 = never). Used for the reminder. */
+    var lastBackupAt: Long
+        get() = prefs.getLong(KEY_LAST_BACKUP, 0)
+        set(value) { prefs.edit { putLong(KEY_LAST_BACKUP, value) } }
+
     /** commit (not apply): a failed attempt is on disk before the result is shown, so killing the app can't undo it. */
     @SuppressLint("ApplySharedPref") // deliberate, see above
     val throttleStore = object : UnlockThrottle.Store {
@@ -65,6 +70,7 @@ class AppPreferences(context: Context) {
         const val FILE_NAME = "project_vault_settings"
         private const val KEY_LOCK_TIMEOUT = "lock_timeout"
         private const val KEY_THEME = "theme"
+        private const val KEY_LAST_BACKUP = "last_backup_at"
         private const val KEY_REVEAL = "reveal_seconds"
         private const val KEY_CLIPBOARD = "clipboard_seconds"
         private const val KEY_FAILURES = "unlock_failures"

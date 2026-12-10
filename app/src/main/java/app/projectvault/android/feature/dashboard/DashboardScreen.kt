@@ -64,6 +64,8 @@ fun DashboardScreen(
     onSecurityCentre: () -> Unit,
     onSettings: () -> Unit,
     onLock: () -> Unit,
+    showBackupReminder: Boolean,
+    onBackupRestore: () -> Unit,
 ) {
     val accounts by repository.accounts.collectAsStateWithLifecycle()
     // Plain remember (not rememberSaveable): which code is shown must never be restored later.
@@ -94,6 +96,15 @@ fun DashboardScreen(
                 Button(onClick = onAddAccount) { Text("Add account") }
                 OutlinedButton(onClick = onSecurityCentre) { Text("Security") }
                 OutlinedButton(onClick = onSettings) { Text("Settings") }
+            }
+            if (showBackupReminder && accounts.isNotEmpty()) {
+                // Spec §7.3: there is no recovery without a backup, so nudge until one exists.
+                Card(Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("No backup yet. If you lose this phone, these accounts are gone.", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = onBackupRestore) { Text("Back up") }
+                    }
+                }
             }
             if (accounts.isEmpty()) {
                 Text("No accounts yet. Add one by scanning its QR code or typing its setup key.", style = MaterialTheme.typography.bodyMedium)

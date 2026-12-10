@@ -2,7 +2,7 @@
 
 Scope: offline Android app with no server, no network, no accounts, no cookies and no database
 server, so web checks (HTTPS, CORS, CSRF, headers, cookies, SQL, RLS) are N/A. Full 27-point pass
-with the `secure-by-default` skill in Phase 7. Last updated 2026-12-10 (Phase 5).
+with the `secure-by-default` skill in Phase 7. Last updated 2026-12-10 (Phase 6).
 
 | # | Check | Status | Notes |
 |---|---|---|---|
@@ -13,7 +13,7 @@ with the `secure-by-default` skill in Phase 7. Last updated 2026-12-10 (Phase 5)
 | 8 | Log suspicious activity | Open | Will log locally without secrets only; release strips `android.util.Log` (R8 rules) |
 | 11 | Env/secrets | OK | `.gitignore` covers `local.properties`, keystores, `.env` |
 | 12 | Rate limiting | OK | 5 free attempts, then 30 s doubling to 15 min, persisted (commit) across restarts; applies to unlock, password check and change. Moving the clock forward skips the wait (documented; Argon2 remains the main defence) |
-| 18 | Upload limits | Open | Backup file size cap (Phase 6) |
+| 18 | Upload limits | OK | Backup import capped at 16 MiB with a bounded read; magic/size checked before any password work |
 | 20 | Debug off | OK | Release: minified, Log calls stripped, debug-only tooling absent (manifest gate) |
 | 21 | Update dependencies | OK | All latest stable as of 2026-12-10 (incl. Bouncy Castle 1.87, released 2026); vulnerability scan tool to be added in Phase 7 |
 | 22 | Remove unused packages | OK | Only Compose/AndroidX/serialization so far |

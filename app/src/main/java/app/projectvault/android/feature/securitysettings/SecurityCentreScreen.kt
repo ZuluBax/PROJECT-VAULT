@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.projectvault.android.data.AppPreferences
@@ -40,9 +41,9 @@ import app.projectvault.android.ui.components.PasswordField
 import app.projectvault.android.ui.components.message
 import kotlinx.coroutines.launch
 
-/** Spec §9 screen 6 (backup arrives in Phase 6). */
+/** Spec §9 screen 6. */
 @Composable
-fun SecurityCentreScreen(controller: VaultController, preferences: AppPreferences, onBack: () -> Unit) {
+fun SecurityCentreScreen(controller: VaultController, preferences: AppPreferences, onBackupRestore: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var biometricOn by remember { mutableStateOf(controller.biometricEnabled) }
@@ -62,6 +63,8 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Security", style = MaterialTheme.typography.headlineMedium)
+            Button(onClick = onBackupRestore, modifier = Modifier.testTag("open-backup")) { Text("Backup & restore") }
+            HorizontalDivider()
 
             // ---- Biometric unlock
             Text("Fingerprint / face unlock", style = MaterialTheme.typography.titleMedium)

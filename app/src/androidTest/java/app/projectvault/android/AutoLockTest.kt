@@ -47,4 +47,16 @@ class AutoLockTest {
         rule.waitForText("Persisted Co")
         assertEquals(1, state.container.vault.accounts.value.size)
     }
+
+    /** Opening the system file picker sends us to the background: a short, one-time grace, never longer. */
+    @Test fun filePickerGraceDelaysButStillLocks() {
+        rule.waitForText("Accounts")
+        state.container.vault.expectBackgroundFor(seconds = 6)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        Thread.sleep(2_500)
+        assertTrue("still unlocked during the grace", state.container.vault.state.value == VaultState.Unlocked)
+        Thread.sleep(6_000)
+        assertTrue("locked once the grace ran out", state.container.vault.state.value is VaultState.Locked)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+    }
 }

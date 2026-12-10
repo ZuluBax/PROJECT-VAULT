@@ -64,6 +64,7 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     Text("• No account, no cloud, no ads, no tracking. The app has no internet access at all.")
                     Text("• Your codes are hidden until you choose to show one.")
                     Text("• Only you can unlock it: there is no back door, not even for the developer.")
+                    Text("Moving from another phone? Set up a new master password here, then restore your backup from Security → Backup & restore.", style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { step = Step.PASSWORD }) { Text("Continue") }
                 }
                 Step.PASSWORD -> {
@@ -85,7 +86,7 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                 Step.WARNING -> {
                     Text("Before you start", style = MaterialTheme.typography.headlineMedium)
                     Text("If you forget your master password, nobody can open your vault: not you, not the developer. That's what keeps it safe.")
-                    Text("Protect yourself: once you've added accounts, make an encrypted backup (Security → Backup, coming soon) and keep your websites' recovery codes somewhere safe.")
+                    Text("Protect yourself: once you've added accounts, make an encrypted backup (Security → Backup & restore) and keep your websites' recovery codes somewhere safe.")
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = understood, onCheckedChange = { understood = it }, modifier = Modifier.testTag("understood"))
                         Text("I understand my password can't be recovered.")

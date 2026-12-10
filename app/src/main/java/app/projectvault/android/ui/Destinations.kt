@@ -16,4 +16,5 @@ sealed interface Destination {
     @Serializable data class AccountDetail(val accountId: String) : Destination
     @Serializable data object SecurityCentre : Destination
     @Serializable data object Settings : Destination
+    @Serializable data object BackupRestore : Destination
 }

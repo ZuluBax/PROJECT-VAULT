@@ -127,13 +127,19 @@ the Java garbage collector may leave copies in memory. Secrets are kept as `Byte
 where we control them, but "zero copies in memory" cannot be guaranteed on Android. This is
 recorded, not hidden.
 
-### 3.9 Backups (Phase 6)
+### 3.9 Backups (Phase 6, built)
 Separate file chosen by the user through Android's file picker (no storage permission):
 `magic "PVBK" | version | Argon2 settings + fresh salt | nonce | AES-GCM(backupKey, accounts JSON, AAD = header)`.
 Backup key = Argon2id(**backup password**, which must differ from the master password and be at least 12 characters).
-Restore decrypts **in memory**, validates, shows a summary, asks for confirmation, writes a temp
-vault with the *current* DEK and password slot, test-opens it, then swaps it in atomically. A failed
-restore never touches the current vault.
+Restore decrypts **in memory**, validates, shows a summary, asks for confirmation, then writes the
+accounts with the *current* DEK and slots through the normal verified atomic write. A failed
+restore never touches the current vault. Layout and details: `core/vault/.../VaultBackup.kt`.
+- Backup AAD = the entire backup header (magic, version, Argon2 settings, salt).
+- The backup password is checked against the master password (one Argon2 run) and refused if equal.
+- The file is written through Android's file picker (no storage permission), then read back and
+  decrypted again before the app says "saved". The picker sends the app to the background, so
+  auto-lock gets a one-time grace of up to 2 minutes; it still locks if the user doesn't come back.
+- The dashboard shows a reminder until the first backup exists (spec §7.3).
 
 ## 3.10 App-level flow (Phase 4)
 

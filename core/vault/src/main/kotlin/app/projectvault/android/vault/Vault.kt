@@ -209,6 +209,47 @@ class VaultSession internal constructor(
         return true
     }
 
+    /** Spec §7.1. Uses the app's Argon2 settings ([kdfParams]) unless a test passes cheaper ones. */
+    fun exportBackup(backupPassword: CharSequence): ByteArray = exportBackup(backupPassword, kdfParams)
+    internal fun exportBackup(backupPassword: CharSequence, params: Argon2Params): ByteArray {
+        PasswordPolicy.check(backupPassword)
+        val (slot, accounts) = synchronized(this) { checkOpen(); passwordSlot to accountsInternal.toList() }
+        val sameAsMaster = try {
+            PasswordSlots.unwrap(slot, backupPassword, vaultId).fill(0)
+            true
+        } catch (_: WrongPasswordException) {
+            false
+        }
+        if (sameAsMaster) throw BackupPasswordSameAsMasterException()
+        return VaultBackup.create(accounts, backupPassword, params)
+    }
+
+    /**
+     * Spec §7.2: replaces all accounts with the backup's. Same verified atomic write as every save,
+     * so if anything fails the current vault is untouched. The master password and biometric slot stay as they are.
+     */
+    @Synchronized
+    fun restore(contents: BackupContents) {
+        checkOpen()
+        val copies = contents.accounts.map { a ->
+            val secret = a.totp.secretCopy()
+            try {
+                a.copy(totp = TotpParameters(secret, a.totp.algorithm, a.totp.digits, a.totp.periodSeconds))
+            } finally {
+                secret.fill(0)
+            }
+        }
+        try {
+            save(copies, passwordSlot, biometricSlot)
+        } catch (e: Throwable) {
+            copies.forEach { it.totp.wipe() }
+            throw e
+        }
+        accountsInternal.forEach { it.totp.wipe() }
+        accountsInternal.clear()
+        accountsInternal += copies
+    }
+
     /** Returns false if no account has that id. */
     @Synchronized
     fun remove(accountId: String): Boolean {

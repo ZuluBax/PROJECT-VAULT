@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.projectvault.android.AppContainer
+import app.projectvault.android.feature.securitysettings.BackupRestoreScreen
 import app.projectvault.android.feature.securitysettings.SecurityCentreScreen
 import app.projectvault.android.feature.accounts.AccountDetailScreen
 import app.projectvault.android.feature.accounts.AddAccountScreen
@@ -49,6 +50,8 @@ fun ProjectVaultNavHost(container: AppContainer) {
                 onSecurityCentre = { nav.navigate(Destination.SecurityCentre) },
                 onSettings = { nav.navigate(Destination.Settings) },
                 onLock = container.vault::lock,
+                showBackupReminder = container.preferences.lastBackupAt == 0L,
+                onBackupRestore = { nav.navigate(Destination.BackupRestore) },
             )
         }
         composable<Destination.AddAccount> {
@@ -75,7 +78,14 @@ fun ProjectVaultNavHost(container: AppContainer) {
             AccountDetailScreen(container.vault, route.accountId, onBack = { nav.popBackStack() })
         }
         composable<Destination.SecurityCentre> {
-            SecurityCentreScreen(container.vault, container.preferences, onBack = { nav.popBackStack() })
+            SecurityCentreScreen(
+                container.vault, container.preferences,
+                onBackupRestore = { nav.navigate(Destination.BackupRestore) },
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable<Destination.BackupRestore> {
+            BackupRestoreScreen(container.vault, container.preferences, onBack = { nav.popBackStack() })
         }
         composable<Destination.Settings> {
             SettingsScreen(container.preferences, onBack = { nav.popBackStack() })

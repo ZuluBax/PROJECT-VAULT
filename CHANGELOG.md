@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (unreleased): Phase 6, encrypted backup and restore
+- Security → Backup & restore: encrypted backup file with its own password (must differ from the master), saved wherever you choose, then re-read and checked.
+- Restore: pick the file, enter the backup password, see what's inside, confirm. Replaces the accounts; a failure changes nothing.
+- Reminder on the accounts screen until the first backup exists. Setup now mentions restoring when moving phones.
+
 ## 0.5.0 (unreleased): Phase 5, full interface
 - Dashboard: search, letter icons, codes auto-hide (10/30/60 s, default 30), copy with sensitive clipboard cleared after 15/30/60 s, Lock button.
 - Manage account: rename, icon colour, reorder, delete with a warning.

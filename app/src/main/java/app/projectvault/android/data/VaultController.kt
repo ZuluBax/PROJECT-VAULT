@@ -3,6 +3,10 @@ package app.projectvault.android.data
 import app.projectvault.android.keystore.BiometricKeys
 import app.projectvault.android.totp.ProvisioningData
 import app.projectvault.android.vault.Account
+import app.projectvault.android.vault.BackupContents
+import app.projectvault.android.vault.BackupPasswordSameAsMasterException
+import app.projectvault.android.vault.NotABackupException
+import app.projectvault.android.vault.VaultBackup
 import app.projectvault.android.vault.BiometricSlotFailedException
 import app.projectvault.android.vault.EncryptedKey
 import app.projectvault.android.vault.NotEnoughMemoryException
@@ -44,6 +48,23 @@ sealed interface AuthOutcome {
     data object BiometricUnavailable : AuthOutcome
 }
 
+sealed interface BackupOutcome {
+    class Created(val bytes: ByteArray) : BackupOutcome
+    data object SameAsMaster : BackupOutcome
+    data class Rejected(val reason: PasswordPolicyException.Reason) : BackupOutcome
+    data object OutOfMemory : BackupOutcome
+}
+
+/** What the restore screen may show: names and counts only, never secrets. */
+sealed interface RestoreCheck {
+    class Ready(val createdAtEpochSeconds: Long, val names: List<String>, val currentCount: Int) : RestoreCheck
+    data object NotABackup : RestoreCheck
+    data object WrongPassword : RestoreCheck
+    data object Damaged : RestoreCheck
+    data object NewerVersion : RestoreCheck
+    data object OutOfMemory : RestoreCheck
+}
+
 sealed interface BiometricStart {
     class Ready(val cipher: Cipher) : BiometricStart
     data object NotSetUp : BiometricStart
@@ -68,6 +89,10 @@ class VaultController(
     @Volatile private var session: VaultSession? = null
     private var biometricWasReset = false
     private var pendingLock: Job? = null
+    /** A decrypted backup waiting for the user to confirm. Wiped on cancel, confirm or lock. */
+    private var pendingRestore: BackupContents? = null
+    /** Until when (elapsed ms) going to the background is expected, e.g. the system file picker. */
+    private var backgroundGraceUntil = 0L
 
     private val _state = MutableStateFlow(lockedState())
     val state: StateFlow<VaultState> = _state.asStateFlow()
@@ -143,6 +168,8 @@ class VaultController(
 
     fun lock() {
         pendingLock?.cancel()
+        pendingRestore?.close()
+        pendingRestore = null
         session?.close() // wipes the vault key and every account secret
         session = null
         _accounts.value = emptyList()
@@ -152,6 +179,14 @@ class VaultController(
     /** App went to the background (spec §2.3; default: lock immediately). */
     fun onAppBackground() {
         if (session == null) return
+        val grace = backgroundGraceUntil - android.os.SystemClock.elapsedRealtime()
+        if (grace > 0) {
+            // We sent the user to the system file picker ourselves: don't lock straight away, but
+            // never stay unlocked in the background for longer than the grace period.
+            pendingLock?.cancel()
+            pendingLock = appScope.launch { delay(grace); lock() }
+            return
+        }
         val timeout = prefs.lockTimeout
         if (timeout == LockTimeout.IMMEDIATE) {
             lock()
@@ -162,6 +197,83 @@ class VaultController(
     }
 
     fun onAppForeground() { pendingLock?.cancel() }
+
+    /** Call just before opening the system file picker (backup/restore). One use, at most [seconds]. */
+    fun expectBackgroundFor(seconds: Int = 120) {
+        backgroundGraceUntil = android.os.SystemClock.elapsedRealtime() + seconds * 1000L
+    }
+
+    fun endExpectedBackground() { backgroundGraceUntil = 0 }
+
+    // ---- backup / restore (spec §7) ------------------------------------------------------------
+
+    suspend fun createBackup(backupPassword: CharSequence): BackupOutcome = mutex.withLock {
+        withContext(Dispatchers.Default) {
+            try {
+                BackupOutcome.Created(requireSession().exportBackup(backupPassword))
+            } catch (_: BackupPasswordSameAsMasterException) {
+                BackupOutcome.SameAsMaster
+            } catch (e: PasswordPolicyException) {
+                BackupOutcome.Rejected(e.reason)
+            } catch (_: NotEnoughMemoryException) {
+                BackupOutcome.OutOfMemory
+            }
+        }
+    }
+
+    /** Re-reads a just-written file and decrypts it, so "saved" really means "can be restored". */
+    suspend fun verifyBackup(bytes: ByteArray, backupPassword: CharSequence): Boolean = withContext(Dispatchers.Default) {
+        runCatching { VaultBackup.read(bytes, backupPassword).close() }.isSuccess
+    }
+
+    fun markBackedUp() { prefs.lastBackupAt = System.currentTimeMillis() / 1000 }
+
+    /** Step 1 of restore: decrypt in memory and validate. Nothing changes until [confirmRestore]. */
+    suspend fun checkBackup(bytes: ByteArray, backupPassword: CharSequence): RestoreCheck = mutex.withLock {
+        val current = requireSession().accounts.size
+        withContext(Dispatchers.Default) {
+            pendingRestore?.close()
+            pendingRestore = null
+            try {
+                val contents = VaultBackup.read(bytes, backupPassword)
+                pendingRestore = contents
+                RestoreCheck.Ready(contents.createdAtEpochSeconds, contents.accounts.map { it.displayTitle }, current)
+            } catch (_: NotABackupException) {
+                RestoreCheck.NotABackup
+            } catch (_: WrongPasswordException) {
+                RestoreCheck.WrongPassword
+            } catch (_: VaultCorruptedException) {
+                RestoreCheck.Damaged
+            } catch (_: UnsupportedVaultVersionException) {
+                RestoreCheck.NewerVersion
+            } catch (_: NotEnoughMemoryException) {
+                RestoreCheck.OutOfMemory
+            }
+        }
+    }
+
+    /** Step 2: replace the accounts. A failure leaves the current vault exactly as it was. */
+    suspend fun confirmRestore(): Boolean = mutex.withLock {
+        val contents = pendingRestore ?: return@withLock false
+        withContext(Dispatchers.IO) {
+            try {
+                val s = requireSession()
+                s.restore(contents)
+                _accounts.value = s.accounts
+                true
+            } catch (e: Exception) {
+                false
+            } finally {
+                contents.close()
+                pendingRestore = null
+            }
+        }
+    }
+
+    fun cancelRestore() {
+        pendingRestore?.close()
+        pendingRestore = null
+    }
 
     // ---- unlocked-only operations ------------------------------------------------------------
 

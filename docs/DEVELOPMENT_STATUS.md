@@ -2,24 +2,15 @@
 
 ## Where we left off (2026-12-10)
 
-**Stage: Phase 5 done on emulators (full UI). Next: Phase 6, encrypted backup and restore.**
+**Stage: Phase 6 done (backup/restore). Now: Phase 7 (security hardening). Phone tests deferred by the owner: "we will test them all later on the phone".**
 
-Done in Phase 5: search, auto-hide, sensitive clipboard, letter icons, manage (rename/colour/reorder/delete),
-Settings (theme/reveal/clipboard/auto-lock/About), tapjacking filter, accessibility labels + contrast tests,
-vault body v2 with v1 upgrade.
-
-Still open:
-- **Pixel not visible over USB this session** (not in adb, not in lsusb: cable/port problem). Phase 5 tests not yet run on it,
-  and the Phase 4 vault-header check is still pending. Run: `ANDROID_SERIAL=<serial> ./gradlew :app:connectedDebugAndroidTest`.
-- Hands-on TalkBack pass on the Pixel (automated label checks are done).
-- Android 10 Keystore key path unverified (emulator has no fingerprint): Phase 7.
-- Phase 2 manual camera scan. App ID domain check (ADR 0009). Windows laptop setup. Play items in Phase 8.
-- Phase 6 note: the system file picker sends the app to the background, so auto-lock must not interrupt backup/restore.
-
-## Next actions (Phase 6)
-1. Backup format (`PVBK`): separate backup password (12+ chars, must differ from the master), Argon2id, AES-256-GCM, fresh salt + nonce, header as AAD.
-2. Export via the system file picker (no storage permission); restore: validate → password → decrypt in memory → summary → confirm → verified swap.
-3. Tests: corrupt/tampered/wrong-password backups never touch the current vault; restore on a second emulator.
+## Pixel checklist (do together when the phone connects)
+1. `ANDROID_SERIAL=<serial> ./gradlew :app:connectedDebugAndroidTest :core:keystore:connectedDebugAndroidTest` (phone awake and unlocked; WIPES the debug vault).
+2. Phase 4 vault-header check over USB (`run-as`), biometric slot present.
+3. Phase 2 camera scan of the test QR.
+4. Phase 6: create a backup on the Pixel, restore it on the emulator (or a second phone).
+5. TalkBack hands-on pass.
+6. Phase 8: install the signed release build; run alongside the current authenticator with non-critical accounts.
 
 ## Phased plan (spec §12)
 | Phase | Work | Exit check | Status |
@@ -29,7 +20,7 @@ Still open:
 | 2 | TOTP engine, otpauth parser, manual entry, QR | All RFC 6238 vectors pass | **Done** (manual camera scan pending) |
 | 3 | Argon2id + AES-GCM + vault file + atomic writes; Argon2 benchmark on Pixel 8 Pro | Tamper tests pass | **Done** |
 | 4 | Password + biometric unlock, invalidation recovery, auto-lock, connect vault to app | Tested on emulator + phone | **Done** |
-| 5 | Full UI, hide/reveal, settings, themes, accessibility | No accidental code exposure | **Done** (emulators; Pixel run pending) |
-| 6 | Encrypted backup + restore | Failed restore leaves vault intact | Next |
+| 5 | Full UI, hide/reveal, settings, themes, accessibility | No accidental code exposure | **Done** (emulators) |
+| 6 | Encrypted backup + restore | Failed restore leaves vault intact | **Done** (emulator; cross-phone restore pending) |
 | 7 | Hardening, MASVS, dependency scan, SECURITY.md full pass | No open critical/high | |
 | 8 | Signed release, personal use alongside current authenticator | Stable | |

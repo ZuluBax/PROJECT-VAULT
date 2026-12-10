@@ -11,6 +11,7 @@ internal class ByteWriter {
     fun u8(v: Int) = apply { require(v in 0..0xff); out.write(v) }
     fun u16(v: Int) = apply { require(v in 0..0xffff); out.write(v ushr 8); out.write(v and 0xff) }
     fun u32(v: Int) = apply { require(v >= 0); for (s in intArrayOf(24, 16, 8, 0)) out.write((v ushr s) and 0xff) }
+    fun u64(v: Long) = apply { for (sh in 56 downTo 0 step 8) out.write(((v ushr sh) and 0xff).toInt()) }
     fun bytes(b: ByteArray) = apply { out.write(b) }
     fun shortBytes(b: ByteArray) = apply { u8(b.size); bytes(b) }
     fun string(s: String) = apply { val b = s.toByteArray(Charsets.UTF_8); u16(b.size); bytes(b) }
@@ -29,6 +30,9 @@ internal class ByteReader(private val data: ByteArray, private var pos: Int = 0,
         if (v > Int.MAX_VALUE) throw VaultCorruptedException("value out of range")
         return v.toInt()
     }
+    fun u64(): Long { var v = 0L; repeat(8) { v = (v shl 8) or u8().toLong() }; return v }
+    /** How many bytes have been read so far (used to slice off a header for AAD). */
+    val position: Int get() = pos
     fun bytes(n: Int): ByteArray { need(n); return data.copyOfRange(pos, pos + n).also { pos += n } }
     fun shortBytes(): ByteArray = bytes(u8())
     fun string(): String {
