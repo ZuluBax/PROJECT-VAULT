@@ -20,6 +20,9 @@ Project Vault does not collect, send or share any personal data. It has no inter
 - **Device security check:** at each start the app asks the phone's security chip whether the bootloader is
   locked and the system is genuine. This happens entirely on the phone; nothing is stored or sent.
 
+- **Imports:** if you import from another authenticator, its export file or QR code is read on the phone
+  only. Nothing is uploaded. The app offers to delete the export file afterwards.
+
 ## What leaves your phone
 Nothing, unless **you** create a backup. A backup is an encrypted file protected by a backup password
 you choose, saved to a location you pick (for example your own cloud drive). We never receive it. The

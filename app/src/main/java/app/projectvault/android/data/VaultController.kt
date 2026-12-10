@@ -304,6 +304,22 @@ class VaultController(
         withContext(Dispatchers.IO) { val s = requireSession(); s.remove(id).also { _accounts.value = s.accounts } }
     }
 
+    /** Splits an import into new accounts and ones already in the vault (same names and same secret/settings). */
+    fun splitDuplicates(candidates: List<ProvisioningData>): Pair<List<ProvisioningData>, List<ProvisioningData>> {
+        val existing = _accounts.value
+        return candidates.partition { c ->
+            existing.none { a -> a.issuer == c.issuer && a.accountName == c.accountName && a.totp == c.parameters }
+        }
+    }
+
+    /** Adds imported accounts in one verified save (all or nothing). Returns how many were added. */
+    suspend fun importAccounts(items: List<ProvisioningData>): Int = critical {
+        withContext(Dispatchers.IO) {
+            val s = requireSession()
+            s.addAll(items).size.also { _accounts.value = s.accounts }
+        }
+    }
+
     suspend fun verifyPassword(password: CharSequence): AuthOutcome = critical {
         val s = requireSession()
         guarded { s.verifyPassword(password); null }
@@ -346,6 +362,8 @@ class VaultController(
     }
 
     val biometricEnabled: Boolean get() = session?.hasBiometric == true
+
+    val passwordProtection get() = session?.passwordProtection
 
     fun biometricKeyDescription(): BiometricKeys.KeyDescription? = runCatching { keys.describeKey() }.getOrNull()
 

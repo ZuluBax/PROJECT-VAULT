@@ -15,6 +15,9 @@ import app.projectvault.android.totp.TotpParameters
 import java.security.MessageDigest
 import java.util.UUID
 
+/** Argon2id settings of the password slot, in plain numbers. [meetsCurrentDefault] = as strong as new vaults get. */
+data class KdfSummary(val memoryMiB: Int, val passes: Int, val meetsCurrentDefault: Boolean)
+
 /** IV + ciphertext produced by the Android Keystore (which always chooses the IV itself). */
 class EncryptedKey(val iv: ByteArray, val ciphertext: ByteArray)
 
@@ -250,6 +253,30 @@ class VaultSession internal constructor(
         accountsInternal += copies
     }
 
+    /** Adds many accounts in one verified save (imports): all of them, or none if anything fails. */
+    @Synchronized
+    fun addAll(items: List<ProvisioningData>): List<Account> {
+        checkOpen()
+        require(accountsInternal.size + items.size <= VaultBody.MAX_ACCOUNTS) { "too many accounts" }
+        val created = items.map { data ->
+            val p = data.parameters
+            val secret = p.secretCopy()
+            try {
+                Account(UUID.randomUUID().toString(), data.issuer, data.accountName, TotpParameters(secret, p.algorithm, p.digits, p.periodSeconds))
+            } finally {
+                secret.fill(0)
+            }
+        }
+        try {
+            save(accountsInternal + created, passwordSlot, biometricSlot)
+        } catch (e: Throwable) {
+            created.forEach { it.totp.wipe() }
+            throw e
+        }
+        accountsInternal += created
+        return created
+    }
+
     /** Returns false if no account has that id. */
     @Synchronized
     fun remove(accountId: String): Boolean {
@@ -281,6 +308,12 @@ class VaultSession internal constructor(
     }
 
     val hasBiometric: Boolean @Synchronized get() = biometricSlot != null
+
+    /** How strongly the master password is stretched (for the security report). No secrets. */
+    val passwordProtection: KdfSummary
+        @Synchronized get() = passwordSlot.params.let {
+            KdfSummary(it.memoryKiB / 1024, it.iterations, it.memoryKiB >= kdfParams.memoryKiB && it.iterations >= kdfParams.iterations)
+        }
 
     /**
      * Adds (or replaces) the biometric slot: a second copy of the DEK, encrypted by the Keystore key

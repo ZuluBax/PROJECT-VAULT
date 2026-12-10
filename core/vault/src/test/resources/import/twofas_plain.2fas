@@ -1,0 +1,106 @@
+{
+  "groups": [],
+  "updatedAt": 1700000000000,
+  "schemaVersion": 4,
+  "appVersionCode": 1,
+  "appVersionName": "test",
+  "appOrigin": "android",
+  "services": [
+    {
+      "name": "Example Bank",
+      "secret": "JBSWY3DPEHPK3PXP",
+      "updatedAt": 1700000000000,
+      "serviceTypeID": null,
+      "otp": {
+        "link": null,
+        "label": "Example Bank:alice@example.com",
+        "account": "alice@example.com",
+        "issuer": "Example Bank",
+        "digits": 6,
+        "period": 30,
+        "algorithm": "SHA1",
+        "counter": 0,
+        "tokenType": "TOTP",
+        "source": "Link"
+      },
+      "order": {
+        "position": 0
+      },
+      "badge": null,
+      "icon": null,
+      "groupId": null
+    },
+    {
+      "name": "Café 銀行",
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "updatedAt": 1700000000000,
+      "serviceTypeID": null,
+      "otp": {
+        "link": null,
+        "label": "Café 銀行:bob",
+        "account": "bob",
+        "issuer": "Café 銀行",
+        "digits": 8,
+        "period": 60,
+        "algorithm": "SHA256",
+        "counter": 0,
+        "tokenType": "TOTP",
+        "source": "Link"
+      },
+      "order": {
+        "position": 0
+      },
+      "badge": null,
+      "icon": null,
+      "groupId": null
+    },
+    {
+      "name": "Counter Co",
+      "secret": "JBSWY3DPEHPK3PXP",
+      "updatedAt": 1700000000000,
+      "serviceTypeID": null,
+      "otp": {
+        "link": null,
+        "label": "Counter Co:dave",
+        "account": "dave",
+        "issuer": "Counter Co",
+        "digits": 6,
+        "period": 30,
+        "algorithm": "SHA1",
+        "counter": 0,
+        "tokenType": "HOTP",
+        "source": "Link"
+      },
+      "order": {
+        "position": 0
+      },
+      "badge": null,
+      "icon": null,
+      "groupId": null
+    },
+    {
+      "name": "Steam",
+      "secret": "JBSWY3DPEHPK3PXP",
+      "updatedAt": 1700000000000,
+      "serviceTypeID": null,
+      "otp": {
+        "link": null,
+        "label": "Steam:erin",
+        "account": "erin",
+        "issuer": "Steam",
+        "digits": 5,
+        "period": 30,
+        "algorithm": "SHA1",
+        "counter": 0,
+        "tokenType": "STEAM",
+        "source": "Link"
+      },
+      "order": {
+        "position": 0
+      },
+      "badge": null,
+      "icon": null,
+      "groupId": null
+    }
+  ]
+}

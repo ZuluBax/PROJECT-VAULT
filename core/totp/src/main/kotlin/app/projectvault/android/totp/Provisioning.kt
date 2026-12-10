@@ -4,7 +4,7 @@ package app.projectvault.android.totp
 enum class ProvisioningError(val userMessage: String) {
     NOT_OTPAUTH("This isn't a 2FA setup code."),
     HOTP_NOT_SUPPORTED("Counter-based (HOTP) codes aren't supported. Only time-based (TOTP) codes are."),
-    MIGRATION_NOT_SUPPORTED("This is an export code from another authenticator app. Importing those isn't supported yet: add each account from its own QR code."),
+    MIGRATION_NOT_SUPPORTED("This is an export code from another authenticator app. To bring all its accounts in, use Add account → Import from another app."),
     MALFORMED("This setup code is damaged or badly formatted."),
     TOO_LONG("This setup code is too long to be valid."),
     DUPLICATE_PARAMETER("This setup code contains conflicting settings."),
@@ -63,6 +63,30 @@ object ProvisioningValidator {
         } finally {
             secretBytes?.fill(0) // TotpParameters keeps its own copy
         }
+    }
+
+    /** Same checks, for a secret that's already raw bytes (e.g. Google Authenticator exports). */
+    fun validate(
+        issuer: String,
+        accountName: String,
+        secret: ByteArray,
+        algorithm: OtpAlgorithm,
+        digits: Int,
+        periodSeconds: Int,
+    ): ProvisioningResult {
+        val errors = mutableListOf<ProvisioningError>()
+        val cleanIssuer = issuer.trim()
+        val cleanAccount = accountName.trim()
+        errors += nameErrors(cleanIssuer, cleanAccount)
+        if (digits !in TotpParameters.ALLOWED_DIGITS) errors += ProvisioningError.DIGITS_UNSUPPORTED
+        if (periodSeconds !in TotpParameters.PERIOD_RANGE) errors += ProvisioningError.PERIOD_UNSUPPORTED
+        when {
+            secret.isEmpty() -> errors += ProvisioningError.SECRET_MISSING
+            secret.size < TotpParameters.MIN_SECRET_BYTES -> errors += ProvisioningError.SECRET_TOO_SHORT
+            secret.size > TotpParameters.MAX_SECRET_BYTES -> errors += ProvisioningError.SECRET_TOO_LONG
+        }
+        if (errors.isNotEmpty()) return ProvisioningResult.Invalid(errors)
+        return ProvisioningResult.Valid(ProvisioningData(cleanIssuer, cleanAccount, TotpParameters(secret, algorithm, digits, periodSeconds)))
     }
 
     /** Name rules on their own. Also used to re-check names read back from the vault file. */

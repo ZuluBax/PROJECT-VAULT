@@ -11,7 +11,7 @@ This is a self-assessment, not a certification (spec §15).
 | 2 | Hide API keys | N/A / OK | No API keys exist. Signing keys live outside the repo and outside Google Drive (Phase 8); `.gitignore` blocks keystores and `keystore.properties`. |
 | 3 | Lock the database | N/A | No database server. Local vault is encrypted (check 1, MASVS-STORAGE-1). |
 | 4 | HTTPS | N/A | No network access (INTERNET permission blocked by the build gate). |
-| 6 | Input validation | OK | otpauth parser (strict, capped, fuzzed), manual entry, vault reader, backup reader (magic/size first, bounded 16 MiB read): all with tamper/truncation tests. |
+| 6 | Input validation | OK | otpauth parser (strict, capped, fuzzed), manual entry, vault reader, backup reader (magic/size first, bounded 16 MiB read): all with tamper/truncation tests. Imports (Aegis/2FAS files, Google export QR, rc4): size/entry/KDF caps, strict parsers, fuzz and tamper tests (R25). |
 | 7 | XSS | N/A | No web content/WebView. |
 | 8 | Log suspicious activity | OK (local) | Failed unlocks are counted and throttled (check 12). No logs are written at all: app code contains 0 logging calls and release strips `android.util.Log`, so nothing sensitive can leak to logcat (searched: 0 hits). |
 | 9 | Lock admin routes | N/A | No admin functions. |

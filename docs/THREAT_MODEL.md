@@ -58,6 +58,7 @@ These R-numbers become test cases in TESTING.md. Re-review at Phase 7 against OW
 | 21 | Compromised or vulnerable library | Tampering | T7 | **R21** Few dependencies, pinned versions, Gradle checksum verification, vulnerability scan each phase |
 | 22 | Signing key or secrets committed to Git | Info disclosure | T8 | **R22** `.gitignore` for keystores/`local.properties`; gitleaks scan before pushes; signing key kept outside the repo and outside Google Drive |
 | 23 | Overlay / tapjacking tricks the user into revealing or deleting | Tampering | T4 | **R23** `filterTouchesWhenObscured` on sensitive buttons (reveal, delete, export) |
+| 25 | Malicious or corrupt export file / QR from another app (huge, nested, wrong types, absurd KDF cost) | Tampering / DoS | T4, T5 | **R25** Size/entry caps, strict parsers, KDF cost caps, every entry validated, all-or-nothing save; tested with fuzzing and every-byte tampering (ADR 0012) |
 | 24 | Decrypted data remains in memory after lock | Info disclosure | T9 | **R24** Wipe what we control (ByteArrays); accept that Strings and GC copies can remain (documented limit) |
 
 ## 4. Accepted risks (stated honestly)
@@ -103,6 +104,7 @@ These R-numbers become test cases in TESTING.md. Re-review at Phase 7 against OW
 | R21 | Met | Checksum verification; OSV scan of shipped libraries: 0 known vulnerabilities |
 | R22 | Met | gitleaks clean; signing key outside repo and Drive (Phase 8) |
 | R23 | Met | Window filters obscured touches (test) |
+| R25 | Met | `ImporterTest` (fuzz, tamper, caps), `ImportKdfTest`, `addAllIsAllOrNothing` |
 | R24 | Partly (accepted) | ByteArrays wiped; strings/GC copies documented |
 
 ## 5. Next review

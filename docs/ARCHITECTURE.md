@@ -152,6 +152,13 @@ A dead biometric slot (key invalidated or missing) is removed after the next pas
 the password slot is never touched. Turning biometrics on from the Security centre needs the
 master password first, then a fingerprint.
 
+## 3.14 Import and security report (ADR 0012)
+
+`:core:vault` `importing/Importer.kt` reads Google Authenticator export QR codes (protobuf), Aegis and 2FAS
+files (plain or encrypted via `ImportKdf` scrypt / PBKDF2 + AES-GCM), validates every entry, and returns
+accounts plus skip reasons. `VaultSession.addAll` saves them in one verified write. The app's
+`SecurityReport` turns live checks into plain-English report lines.
+
 ## 3.13 Rooted-device block (release builds, ADR 0011)
 
 On each start `IntegrityGate` runs `DeviceIntegrity` (`:core:keystore`): a throwaway EC key with a random

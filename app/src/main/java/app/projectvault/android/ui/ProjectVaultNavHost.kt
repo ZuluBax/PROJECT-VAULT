@@ -21,9 +21,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.projectvault.android.AppContainer
 import app.projectvault.android.feature.securitysettings.BackupRestoreScreen
 import app.projectvault.android.feature.securitysettings.SecurityCentreScreen
+import app.projectvault.android.feature.securitysettings.SecurityReportScreen
 import app.projectvault.android.feature.accounts.AccountDetailScreen
 import app.projectvault.android.feature.accounts.AddAccountScreen
 import app.projectvault.android.feature.preferences.SettingsScreen
+import app.projectvault.android.feature.importing.ImportScreen
 import app.projectvault.android.feature.accounts.ManualEntryScreen
 import app.projectvault.android.feature.accounts.ManualEntryViewModel
 import app.projectvault.android.feature.dashboard.DashboardScreen
@@ -62,6 +64,7 @@ fun ProjectVaultNavHost(container: AppContainer) {
         composable<Destination.AddAccount> {
             AddAccountScreen(
                 onScanQr = { nav.navigate(Destination.ScanQr) },
+                onImport = { nav.navigate(Destination.Import) },
                 onManualEntry = { nav.navigate(Destination.ManualEntry) },
                 onBack = { nav.popBackStack() },
             )
@@ -86,7 +89,18 @@ fun ProjectVaultNavHost(container: AppContainer) {
             SecurityCentreScreen(
                 container.vault, container.preferences,
                 onBackupRestore = { nav.navigate(Destination.BackupRestore) },
+                onReport = { nav.navigate(Destination.SecurityReport) },
                 onBack = { nav.popBackStack() },
+            )
+        }
+        composable<Destination.SecurityReport> {
+            SecurityReportScreen(container, onBack = { nav.popBackStack() })
+        }
+        composable<Destination.Import> {
+            ImportScreen(
+                container.vault,
+                onBackup = { nav.navigate(Destination.BackupRestore) { popUpTo(Destination.Dashboard) } },
+                onDone = backToDashboard,
             )
         }
         composable<Destination.BackupRestore> {

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "header": {
+    "slots": null,
+    "params": null
+  },
+  "db": {
+    "version": 3,
+    "entries": [
+      {
+        "type": "totp",
+        "uuid": "00000000-0000-4000-8000-639797260986",
+        "name": "alice@example.com",
+        "issuer": "Example Bank",
+        "note": "",
+        "favorite": false,
+        "icon": null,
+        "info": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algo": "SHA1",
+          "digits": 6,
+          "period": 30
+        },
+        "groups": []
+      },
+      {
+        "type": "totp",
+        "uuid": "00000000-0000-4000-8000-856001960021",
+        "name": "bob",
+        "issuer": "Café 銀行",
+        "note": "",
+        "favorite": false,
+        "icon": null,
+        "info": {
+          "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+          "algo": "SHA256",
+          "digits": 8,
+          "period": 60
+        },
+        "groups": []
+      },
+      {
+        "type": "totp",
+        "uuid": "00000000-0000-4000-8000-776948218308",
+        "name": "carol",
+        "issuer": "Third Co",
+        "note": "",
+        "favorite": false,
+        "icon": null,
+        "info": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algo": "SHA512",
+          "digits": 6,
+          "period": 30
+        },
+        "groups": []
+      },
+      {
+        "type": "hotp",
+        "uuid": "00000000-0000-4000-8000-044498231187",
+        "name": "dave",
+        "issuer": "Counter Co",
+        "note": "",
+        "favorite": false,
+        "icon": null,
+        "info": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algo": "SHA1",
+          "digits": 6,
+          "counter": 0
+        },
+        "groups": []
+      },
+      {
+        "type": "steam",
+        "uuid": "00000000-0000-4000-8000-320784769633",
+        "name": "erin",
+        "issuer": "Steam",
+        "note": "",
+        "favorite": false,
+        "icon": null,
+        "info": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algo": "SHA1",
+          "digits": 5,
+          "period": 30
+        },
+        "groups": []
+      },
+      {
+        "type": "totp",
+        "uuid": "00000000-0000-4000-8000-765686295429",
+        "name": "frank",
+        "issuer": "Seven Digits",
+        "note": "",
+        "favorite": false,
+        "icon": null,
+        "info": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algo": "SHA1",
+          "digits": 7,
+          "period": 30
+        },
+        "groups": []
+      }
+    ],
+    "groups": []
+  }
+}

@@ -108,7 +108,7 @@ fun QrScannerScreen(repository: AccountRepository, onSaved: () -> Unit, onManual
  * screen: leaving it (e.g. once a valid code is found) unbinds the camera and stops the worker thread.
  */
 @Composable
-private fun CameraScanner(onText: (String) -> Unit) {
+internal fun CameraScanner(onText: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }

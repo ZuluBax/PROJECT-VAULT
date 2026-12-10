@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc4 (2026-12-10): import and security report
+- Import from Google Authenticator (scan its export QR codes, multi-code exports supported), Aegis and 2FAS
+  (plain or password-protected files). Preview first; duplicates and unsupported codes are listed and skipped;
+  offers to delete the export file and to make a fresh backup.
+- Security report (Security → Security report): live checks of the phone, permissions, backup setting,
+  screen protection, vault strength, fingerprint key, backup freshness and auto-lock.
+
 ## 1.0.0-rc3 (2026-12-10): backup clarity
 - After a backup, the message names the exact file and where it was saved (e.g. "Downloads on this phone" or "Google Drive"), because the file picker can open on a different location than expected.
 - If a backup attempt fails after a file was picked, the empty file is deleted instead of being left behind.

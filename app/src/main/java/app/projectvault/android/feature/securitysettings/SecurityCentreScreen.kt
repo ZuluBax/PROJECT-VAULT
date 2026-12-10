@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
 
 /** Spec §9 screen 6. */
 @Composable
-fun SecurityCentreScreen(controller: VaultController, preferences: AppPreferences, onBackupRestore: () -> Unit, onBack: () -> Unit) {
+fun SecurityCentreScreen(controller: VaultController, preferences: AppPreferences, onBackupRestore: () -> Unit, onReport: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var biometricOn by remember { mutableStateOf(controller.biometricEnabled) }
@@ -63,6 +63,7 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Security", style = MaterialTheme.typography.headlineMedium)
+            Button(onClick = onReport, modifier = Modifier.testTag("open-report")) { Text("Security report") }
             Button(onClick = onBackupRestore, modifier = Modifier.testTag("open-backup")) { Text("Backup & restore") }
             HorizontalDivider()
 

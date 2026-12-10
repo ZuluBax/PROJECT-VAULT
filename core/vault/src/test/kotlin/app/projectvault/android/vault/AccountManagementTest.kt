@@ -93,4 +93,19 @@ class AccountManagementTest {
             .u8(1).u8(6).u16(30).shortBytes(Base32.decode("JBSWY3DPEHPK3PXP")).u8(200).toByteArray()
         assertThrows(VaultCorruptedException::class.java) { VaultBody.decode(bytes) }
     }
+
+    /** Imports add everything in ONE verified save: a crash mid-way adds nothing (never half an import). */
+    @Test fun addAllIsAllOrNothing() {
+        val store = VaultStore(dir)
+        VaultManager(store, fast).create(password).use { s ->
+            s.add(data("Existing"))
+            val added = s.addAll(listOf(data("A"), data("B"), data("C")))
+            assertEquals(3, added.size)
+            assertEquals(listOf("Existing", "A", "B", "C"), names(s))
+            store.beforeCommit = { throw IllegalStateException("simulated crash") }
+            assertThrows(IllegalStateException::class.java) { s.addAll(listOf(data("D"), data("E"))) }
+            assertEquals(listOf("Existing", "A", "B", "C"), names(s))
+        }
+        manager().unlock(password).use { assertEquals(listOf("Existing", "A", "B", "C"), names(it)) }
+    }
 }

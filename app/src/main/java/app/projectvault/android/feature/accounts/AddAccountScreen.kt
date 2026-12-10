@@ -16,13 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AddAccountScreen(onScanQr: () -> Unit, onManualEntry: () -> Unit, onBack: () -> Unit) {
+fun AddAccountScreen(onScanQr: () -> Unit, onManualEntry: () -> Unit, onImport: () -> Unit, onBack: () -> Unit) {
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Add account", style = MaterialTheme.typography.headlineMedium)
             Text("Most websites show a QR code when you turn on two-factor authentication. If you can't scan it, look for \"enter a setup key\" and type that in instead.")
             Button(onClick = onScanQr, modifier = Modifier.fillMaxWidth()) { Text("Scan QR code") }
             OutlinedButton(onClick = onManualEntry, modifier = Modifier.fillMaxWidth()) { Text("Enter setup key manually") }
+            OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text("Import from another app") }
             TextButton(onClick = onBack) { Text("Cancel") }
         }
     }

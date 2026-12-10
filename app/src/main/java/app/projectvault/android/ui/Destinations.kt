@@ -17,4 +17,6 @@ sealed interface Destination {
     @Serializable data object SecurityCentre : Destination
     @Serializable data object Settings : Destination
     @Serializable data object BackupRestore : Destination
+    @Serializable data object Import : Destination
+    @Serializable data object SecurityReport : Destination
 }
