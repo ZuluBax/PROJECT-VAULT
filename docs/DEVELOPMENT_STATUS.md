@@ -17,6 +17,7 @@ Done:
 Not yet done / open:
 - **Pixel 8 Pro not yet used.** It showed up over USB as "unauthorized": tap "Allow" on the phone's USB debugging prompt, then run the tests on it.
 - Windows laptop: not set up. Clone from GitHub, install Android Studio, regenerate the verification metadata (see README).
+- App ID changed to `app.projectvault.android` on 2026-12-10 (ADR 0009). The matching domain is owned by someone else: re-check before the first Play upload.
 - Google Play items are deferred to Phase 8 / the future-release work: release signing, Play App Signing, privacy policy, Data safety form ("no data collected"), store listing.
 
 ## Next actions (Phase 2)

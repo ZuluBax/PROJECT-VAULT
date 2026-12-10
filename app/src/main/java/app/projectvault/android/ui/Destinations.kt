@@ -1,4 +1,4 @@
-package io.github.zulubax.projectvault.ui
+package app.projectvault.android.ui
 
 import kotlinx.serialization.Serializable
 

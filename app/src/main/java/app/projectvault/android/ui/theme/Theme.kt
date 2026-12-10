@@ -1,4 +1,4 @@
-package io.github.zulubax.projectvault.ui.theme
+package app.projectvault.android.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

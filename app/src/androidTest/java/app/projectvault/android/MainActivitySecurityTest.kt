@@ -1,4 +1,4 @@
-package io.github.zulubax.projectvault
+package app.projectvault.android
 
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import androidx.compose.ui.test.assertIsDisplayed

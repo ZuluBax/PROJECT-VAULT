@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.zulubax.projectvault.keystore"
+    namespace = "app.projectvault.android.keystore"
     // 37.2 = Android 17 QPR2 API surface; the current Compose libraries require at least 37.1.
     compileSdk {
         version = release(37) { minorApiLevel = 2 }

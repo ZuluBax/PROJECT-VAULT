@@ -29,3 +29,4 @@ Emulators: `pv_api29` (Android 10, minimum) and `pv_api37` (Android 17). On this
 
 ## Results log
 - 2026-12-07: `assembleDebug assembleRelease lint test` green. On-device tests 2/2 pass on Android 10 (API 29) and Android 17 (API 37) emulators. Not yet run on the Pixel 8 Pro.
+- 2026-12-10: after the app ID rename, clean `assembleDebug assembleRelease lint test` green; on-device tests 2/2 on API 29 + API 37 emulators.

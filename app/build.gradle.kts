@@ -9,15 +9,15 @@ plugins {
 }
 
 android {
-    namespace = "io.github.zulubax.projectvault"
+    namespace = "app.projectvault.android"
     // 37.2 = Android 17 QPR2 API surface; the current Compose libraries require at least 37.1.
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        // Permanent once the app is first uploaded to Google Play. Can still change before then.
-        applicationId = "io.github.zulubax.projectvault"
+        // Permanent once the app is first uploaded to Google Play. Can still change before then (see ADR 0009).
+        applicationId = "app.projectvault.android"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
@@ -150,7 +150,7 @@ androidComponents {
             mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
             // Add a permission here ONLY with an approved reason. Phase 2: CAMERA. Phase 4: USE_BIOMETRIC.
             allowedPermissions.set(emptySet())
-            mainActivity.set("io.github.zulubax.projectvault.MainActivity")
+            mainActivity.set("app.projectvault.android.MainActivity")
             // Debug-only libraries (debugImplementation) export these for previews and UI tests.
             // They never exist in release builds, where this set is empty.
             allowedExportedComponents.set(

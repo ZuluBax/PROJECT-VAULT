@@ -1,4 +1,4 @@
-package io.github.zulubax.projectvault
+package app.projectvault.android
 
 import android.os.Build
 import android.os.Bundle
@@ -6,8 +6,8 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import io.github.zulubax.projectvault.ui.ProjectVaultNavHost
-import io.github.zulubax.projectvault.ui.theme.ProjectVaultTheme
+import app.projectvault.android.ui.ProjectVaultNavHost
+import app.projectvault.android.ui.theme.ProjectVaultTheme
 
 /**
  * The app's only activity. Every screen is a Compose destination inside it, so the screenshot

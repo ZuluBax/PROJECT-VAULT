@@ -1,4 +1,4 @@
-package io.github.zulubax.projectvault.ui
+package app.projectvault.android.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
