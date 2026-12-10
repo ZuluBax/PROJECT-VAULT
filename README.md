@@ -3,7 +3,14 @@
 A security-first, offline Android authenticator (TOTP 2FA codes). No accounts, no cloud, no ads,
 no tracking, no internet permission. Kotlin + Jetpack Compose, Android 10+.
 
-**Status:** 1.0.0-rc1, all 8 phases built and tested on emulators; real-phone checks pending. Use test accounts only until the trial in docs/RELEASE.md is done. See
+### 📥 [Download for Android](https://github.com/ZuluBax/PROJECT-VAULT/releases)
+
+Get the signed app from the [Releases page](https://github.com/ZuluBax/PROJECT-VAULT/releases), copy it to
+your phone and open it to install. See [Install on an Android phone](#install-on-an-android-phone) for the
+steps and how to verify the download. (Won't run on a rooted phone — by design.)
+
+**Status:** 1.0.0-rc6, a release candidate in testing. Keep using your current authenticator alongside it
+and keep a backup until the trial in [docs/RELEASE.md](docs/RELEASE.md) is done. See
 [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 
 ## Design
