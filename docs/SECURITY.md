@@ -1,6 +1,6 @@
 # Security status
 
-Last updated 2026-12-10 (Phase 7 full pass). Scope: offline Android app with no server, no network
+Last updated 2026-12-10 (Phase 7 full pass + penetration test, see docs/PENTEST.md). Scope: offline Android app with no server, no network
 access, no accounts, no cookies, no database server and no payments, so the web/server checks are N/A.
 Companion documents: [THREAT_MODEL.md](THREAT_MODEL.md) (R1–R24), [MASVS.md](MASVS.md), [TESTING.md](TESTING.md).
 This is a self-assessment, not a certification (spec §15).
@@ -31,7 +31,7 @@ This is a self-assessment, not a certification (spec §15).
 | 23 | Exposed files | N/A | No server. Vault in `noBackupFilesDir`; app data excluded from backup and device transfer (`bmgr`: "Backup is not allowed"). |
 | 24 | Scan Git history | OK | `gitleaks git` and `gitleaks dir`: no leaks (one test value marked `gitleaks:allow` after triage: Base32 of "1234567890"). |
 | 25 | Revoke leaked keys | N/A | None leaked. |
-| 26 | Full security review | OK | Attacker review done per threat model (R1–R24), MASVS v2 table, crypto review below. Found and fixed during the project: header not authenticated during biometric unlock (Phase 4), double back-navigation after delete (Phase 5), API-33-only call in restore (Phase 6), stale biometric prompt prepared in background, misleading "secure hardware" text on devices without it, and unlock follow-up cancelled by screen change (Phase 7). |
+| 26 | Full security review + pentest | OK | Attacker review done per threat model (R1–R24), MASVS v2 table, crypto review below. Found and fixed during the project: header not authenticated during biometric unlock (Phase 4), double back-navigation after delete (Phase 5), API-33-only call in restore (Phase 6), stale biometric prompt prepared in background, misleading "secure hardware" text on devices without it, and unlock follow-up cancelled by screen change (Phase 7). Live pentest (docs/PENTEST.md): all non-root attacks resisted; A3 memory-copy churn fixed (61→5). |
 | 27 | Test + report | OK | See Verification. |
 | + | Rooted-device block (owner request) | OK (rc2) | Release refuses unverifiable phones via offline key attestation (ADR 0011). Pixel verification pending. |
 

@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.projectvault.android.data.AccountRepository
 import app.projectvault.android.totp.Totp
+import app.projectvault.android.totp.TotpCodeCache
 import app.projectvault.android.ui.components.AccountAvatar
 import app.projectvault.android.vault.Account
 import kotlinx.coroutines.delay
@@ -191,7 +192,10 @@ private fun AccountRow(
 @Composable
 private fun RevealedCode(account: Account, now: Long, secondsVisibleLeft: Long, onCopy: (String) -> Unit) {
     val period = account.totp.periodSeconds
-    val code = runCatching { Totp.generate(account.totp, now) }.getOrNull()
+    // Generate only when the time-step changes (pentest hygiene): avoids copying the secret every tick.
+    val cache = remember(account.id) { TotpCodeCache() }
+    val counter = Totp.counterAt(now.coerceAtLeast(0), period)
+    val code = remember(account.id, counter) { runCatching { cache.codeAt(account.totp, now) }.getOrNull() }
     if (code == null) {
         Text("Can't make a code: check your phone's date and time.", color = MaterialTheme.colorScheme.error)
         return

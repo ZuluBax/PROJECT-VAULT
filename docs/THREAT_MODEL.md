@@ -105,7 +105,7 @@ These R-numbers become test cases in TESTING.md. Re-review at Phase 7 against OW
 | R22 | Met | gitleaks clean; signing key outside repo and Drive (Phase 8) |
 | R23 | Met | Window filters obscured touches (test) |
 | R25 | Met | `ImporterTest` (fuzz, tamper, caps), `ImportKdfTest`, `addAllIsAllOrNothing` |
-| R24 | Partly (accepted) | ByteArrays wiped; strings/GC copies documented |
+| R24 | Partly (accepted), hardened | ByteArrays wiped; cleared on lock (pentest A3b); secret-copy churn cut 61→5 (A3, `TotpCodeCache`); non-root can't dump memory on release (A4). strings/GC copies while unlocked+root remain, defended in depth (docs/PENTEST.md) |
 
 ## 5. Next review
 Before any public release (with an independent reviewer, spec §13), and whenever a feature adds data, permissions or network access.

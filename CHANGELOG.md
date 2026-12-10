@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc5 (2026-12-10): penetration test and a memory-hygiene fix
+- Ran a full penetration test (docs/PENTEST.md): every attack that doesn't need root with the app
+  already unlocked was resisted, including all attacks available to ordinary malware on the phone.
+- Fix: a revealed code is now generated once per 30-second step instead of every second, cutting how
+  many copies of a secret sit in memory while a code is on screen (measured 61 → 5 over a minute).
+
 ## 1.0.0-rc4 (2026-12-10): import and security report
 - Import from Google Authenticator (scan its export QR codes, multi-code exports supported), Aegis and 2FAS
   (plain or password-protected files). Preview first; duplicates and unsupported codes are listed and skipped;
