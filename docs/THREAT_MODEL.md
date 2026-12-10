@@ -1,6 +1,6 @@
 # Project Vault: Initial Threat Model
 
-Status: **Draft v0.1, 2026-12-07**, written before any code. Method: list what we protect, who might
+Status: **v1.0, reviewed 2026-12-10 (Phase 7)**; first written 2026-12-07 before any code. Status of every requirement: section 6. Method: list what we protect, who might
 attack it, and how (STRIDE), then turn each threat into a **testable requirement** (R-numbers).
 These R-numbers become test cases in TESTING.md. Re-review at Phase 7 against OWASP MASVS.
 
@@ -74,6 +74,34 @@ These R-numbers become test cases in TESTING.md. Re-review at Phase 7 against OW
   what it is using; it never pretends otherwise.
 - **Clock tampering:** TOTP trusts the phone's clock. A wrong clock gives wrong codes but no leak.
 
+## 6. Requirement status (Phase 7 review, 2026-12-10)
+
+| Req | Status | Evidence (details in TESTING.md) |
+|---|---|---|
+| R1 | Met | No plaintext on disk (vault test, on-device test) |
+| R2 | Met | Argon2id 64 MiB/2 passes, benchmarked; RFC 9106 + independent vectors |
+| R3 | Met | Persisted throttle; correct password refused during wait |
+| R4 | Met | Every-byte tamper tests (vault, vault with biometric slot, backup) |
+| R5 | Met | Absurd KDF settings refused in < 1 s (vault and backup) |
+| R6 | Met on Pixel; Android 10 settings verified on emulator | Key settings read back from Android; end-to-end prompt on Android 10 |
+| R7 | App side met; real invalidation to verify on Pixel | `BiometricRecoveryTest` (password slot byte-identical); emulator doesn't enforce invalidation |
+| R8 | Met | FLAG_SECURE (blank screencap), hidden/one-at-a-time/auto-hide/hide-on-leave tests |
+| R9 | Met (best effort, documented) | Sensitive flag + timed clear test |
+| R10 | Met | Auto-lock test incl. wipe; file-picker grace bounded |
+| R11 | Met | 0 logging calls; logcat search 0 hits; redacted toString |
+| R12 | Met | Build gate; no INTERNET in release manifest |
+| R13 | Met | `bmgr`: "Backup is not allowed" |
+| R14 | Met | Only launcher exported; crafted intents ignored |
+| R15 | Met | Nonce uniqueness tests |
+| R16 | Met | Crash-before-commit tests |
+| R17 | Met | Password change and restore verified before replace |
+| R18 | Met | Separate backup password, fresh salt/nonce |
+| R19 | Met | Parser fuzz and strictness tests |
+| R20 | Met | Backup tamper/size/format tests |
+| R21 | Met | Checksum verification; OSV scan of shipped libraries: 0 known vulnerabilities |
+| R22 | Met | gitleaks clean; signing key outside repo and Drive (Phase 8) |
+| R23 | Met | Window filters obscured touches (test) |
+| R24 | Partly (accepted) | ByteArrays wiped; strings/GC copies documented |
+
 ## 5. Next review
-Phase 3 (after the crypto is built), Phase 4 (Keystore/biometrics on real hardware), and the full
-OWASP MASVS pass in Phase 7.
+Before any public release (with an independent reviewer, spec §13), and whenever a feature adds data, permissions or network access.

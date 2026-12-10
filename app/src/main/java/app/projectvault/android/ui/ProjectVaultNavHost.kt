@@ -15,6 +15,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.projectvault.android.AppContainer
 import app.projectvault.android.feature.securitysettings.BackupRestoreScreen
@@ -36,7 +38,10 @@ fun ProjectVaultNavHost(container: AppContainer) {
     val backToDashboard: () -> Unit = { nav.popBackStack(Destination.Dashboard, inclusive = false) }
     NavHost(navController = nav, startDestination = Destination.Dashboard) {
         composable<Destination.Dashboard> {
+            val notice by container.vault.notice.collectAsStateWithLifecycle()
             DashboardScreen(
+                notice = notice,
+                onDismissNotice = container.vault::clearNotice,
                 repository = container.vault,
                 clock = container.clock,
                 revealSeconds = container.preferences.revealSeconds,

@@ -1,33 +1,56 @@
 # Security status
 
-Scope: offline Android app with no server, no network, no accounts, no cookies and no database
-server, so web checks (HTTPS, CORS, CSRF, headers, cookies, SQL, RLS) are N/A. Full 27-point pass
-with the `secure-by-default` skill in Phase 7. Last updated 2026-12-10 (Phase 6).
+Last updated 2026-12-10 (Phase 7 full pass). Scope: offline Android app with no server, no network
+access, no accounts, no cookies, no database server and no payments, so the web/server checks are N/A.
+Companion documents: [THREAT_MODEL.md](THREAT_MODEL.md) (R1–R24), [MASVS.md](MASVS.md), [TESTING.md](TESTING.md).
+This is a self-assessment, not a certification (spec §15).
 
 | # | Check | Status | Notes |
 |---|---|---|---|
-| 1 | Authentication | OK | Master password (Argon2id, 12+ chars) + optional strong biometrics via Keystore (StrongBox on Pixel); one generic error for any wrong password |
-| 2 | Hide keys | OK | No API keys exist. Signing keys are git-ignored (`*.jks`, `*.keystore`, `keystore.properties`) |
-| 3, 4, 7, 9, 10, 13–17, 19 | Web/DB/payment checks | N/A | No web server, browser, database server or payments |
-| 6 | Input validation | Partly | otpauth parser + manual entry: strict, length-capped, hidden-character and duplicate-parameter checks, fuzz-tested (Phase 2). Backup parser: Phase 6 |
-| 8 | Log suspicious activity | Open | Will log locally without secrets only; release strips `android.util.Log` (R8 rules) |
-| 11 | Env/secrets | OK | `.gitignore` covers `local.properties`, keystores, `.env` |
-| 12 | Rate limiting | OK | 5 free attempts, then 30 s doubling to 15 min, persisted (commit) across restarts; applies to unlock, password check and change. Moving the clock forward skips the wait (documented; Argon2 remains the main defence) |
-| 18 | Upload limits | OK | Backup import capped at 16 MiB with a bounded read; magic/size checked before any password work |
-| 20 | Debug off | OK | Release: minified, Log calls stripped, debug-only tooling absent (manifest gate) |
-| 21 | Update dependencies | OK | All latest stable as of 2026-12-10 (incl. Bouncy Castle 1.87, released 2026); vulnerability scan tool to be added in Phase 7 |
-| 22 | Remove unused packages | OK | Only Compose/AndroidX/serialization so far |
-| 23 | Exposed files | N/A | No server |
-| 24 | Scan Git history | OK | gitleaks run before the first push |
-| 25 | Revoke leaked keys | N/A | None leaked |
-| 26 | Full review | Open | Phase 7 (OWASP MASVS) |
-| 27 | Test + report | In progress | See TESTING.md |
+| 1 | Authentication | OK | Master password (≥ 12 chars, Argon2id 64 MiB/2) + optional strong biometrics via a Keystore key (StrongBox on Pixel). One message for any wrong password. |
+| 2 | Hide API keys | N/A / OK | No API keys exist. Signing keys live outside the repo and outside Google Drive (Phase 8); `.gitignore` blocks keystores and `keystore.properties`. |
+| 3 | Lock the database | N/A | No database server. Local vault is encrypted (check 1, MASVS-STORAGE-1). |
+| 4 | HTTPS | N/A | No network access (INTERNET permission blocked by the build gate). |
+| 6 | Input validation | OK | otpauth parser (strict, capped, fuzzed), manual entry, vault reader, backup reader (magic/size first, bounded 16 MiB read): all with tamper/truncation tests. |
+| 7 | XSS | N/A | No web content/WebView. |
+| 8 | Log suspicious activity | OK (local) | Failed unlocks are counted and throttled (check 12). No logs are written at all: app code contains 0 logging calls and release strips `android.util.Log`, so nothing sensitive can leak to logcat (searched: 0 hits). |
+| 9 | Lock admin routes | N/A | No admin functions. |
+| 10 | Parameterised queries | N/A | No SQL. |
+| 11 | Env variables / secrets | OK | `local.properties`, keystores, `keystore.properties`, `.env` git-ignored; signing config read from a path outside the repo. |
+| 12 | Rate limiting | OK | 5 free attempts, then 30 s doubling to 15 min, persisted with `commit()`; applies to unlock, password check and change. Clock-forward bypass documented; Argon2 (~1 s/guess) is the main defence. |
+| 13 | CORS | N/A | No server. |
+| 14 | Security headers | N/A | No web pages. Android equivalents: FLAG_SECURE, tapjacking filter, exported-component gate. |
+| 15 | Secure cookies | N/A | No cookies. |
+| 16 | CSRF | N/A | No web forms. Android equivalent: no exported components except the launcher; crafted intents ignored (tested). |
+| 17 | Expiring reset links | N/A | No password reset by design (no back door, spec §7.3). |
+| 18 | Upload limits | OK | Backup import capped at 16 MiB (bounded read), magic/size checked before any password work. |
+| 19 | Verify prices | N/A | No payments. |
+| 20 | Debug mode off | OK | Release: not debuggable (aapt2 dump), minified, debug-only tooling absent (manifest gate + dump), logs stripped. |
+| 21 | Update dependencies | OK | All latest stable (2026-12-10). `scripts/check-dependencies.sh`: 152 shipped libraries, 0 known vulnerabilities. Guava pinned to 33.8.0-android for CVE-2026-102554. Build-tool-only findings (8 in AGP/lint: Bouncy Castle 1.80.2, Guava jre, jose4j, jdom2, commons-lang3, httpclient) are **accepted**: they never ship, run only on the build PC, and AGP 9.5.3 is the newest. Re-check when AGP updates. |
+| 22 | Remove unused packages | OK | camera-view (pulled video + network permission), ML Kit and the Compose accessibility-test library were removed/rejected. Every dependency has a stated purpose (ARCHITECTURE §5). |
+| 23 | Exposed files | N/A | No server. Vault in `noBackupFilesDir`; app data excluded from backup and device transfer (`bmgr`: "Backup is not allowed"). |
+| 24 | Scan Git history | OK | `gitleaks git` and `gitleaks dir`: no leaks (one test value marked `gitleaks:allow` after triage: Base32 of "1234567890"). |
+| 25 | Revoke leaked keys | N/A | None leaked. |
+| 26 | Full security review | OK | Attacker review done per threat model (R1–R24), MASVS v2 table, crypto review below. Found and fixed during the project: header not authenticated during biometric unlock (Phase 4), double back-navigation after delete (Phase 5), API-33-only call in restore (Phase 6), stale biometric prompt prepared in background, misleading "secure hardware" text on devices without it, and unlock follow-up cancelled by screen change (Phase 7). |
+| 27 | Test + report | OK | See Verification. |
 
-Permissions: CAMERA (QR) and USE_BIOMETRIC; legacy USE_FINGERPRINT removed from the merged manifest. Earlier: CAMERA only (QR scanning, asked for at the moment of use). The gate caught and blocked `ACCESS_NETWORK_STATE` from camera-view (ADR 0010).
+## Cryptography review (spec §15 "review cryptographic implementation")
+- Primitives only from the platform (AES-GCM, HMAC, SecureRandom) and Bouncy Castle (Argon2id). No custom crypto.
+- Nonces: random 96-bit per encryption; Keystore chooses its own IVs (randomised encryption required). Far below the 2^32 random-nonce limit.
+- AAD: slot wraps bound to slot type, vault id, format version (and Keystore alias); vault body and backup bound to their entire headers. Every byte of both files is tamper-tested.
+- Keys: DEK random 256-bit; KEK from Argon2id (64 MiB, 2 passes, 1 lane; 32-byte salt); backup key independent with its own salt. Keys and passwords wiped after use where Kotlin allows.
+- Settings stored per file, range-checked before use (resource exhaustion), upgraded on password change.
+- Known limits (accepted, documented): JVM strings and GC copies can't be wiped; clock-forward skips the in-app throttle; emulator software Keystores don't enforce enrolment invalidation (real phones do; still to verify on the Pixel).
 
-Encryption engine (connected to the app in Phase 4): Argon2id + AES-256-GCM envelope encryption, tamper-evident format, atomic verified writes. See TESTING.md for the R1–R24 evidence.
+## Accepted risks (owner sign-off needed before public release)
+1. Rooted/compromised phones and accessibility-service malware (THREAT_MODEL §4).
+2. No root detection or anti-tamper (spec §8 forbids claiming them as protection).
+3. Build-tool dependency findings (check 21).
+4. Memory remnants (R24).
 
-Phase 5: sensitive clipboard with timed clearing, auto-hiding codes, tapjacking filter on the whole window, delete confirmation.
-
-App-specific controls already active: no INTERNET permission (build-enforced), FLAG_SECURE on all
-screens, no Android backup/device transfer, release exports only the launcher, dependency checksums.
+## Verification (what was actually run, 2026-12-10)
+- Unit tests: 121/121 (crypto 14, totp 43, vault 51, app 13). Mutation checks across phases: every planted fault caught after test fixes; details in TESTING.md.
+- On-device: full suite on Android 10 and Android 17 emulators (results in TESTING.md); Keystore tests 5/5 on Pixel (Phase 4) and on the Android 10 emulator with a simulated fingerprint (software Keystore: hardware assertion skipped there by design).
+- End-to-end biometrics on Android 10 emulator (`scripts/e2e-biometric-emulator.sh`): setup, auto-lock, fingerprint unlock: pass. Enrolment invalidation: **not enforced by the emulator** (`scripts/e2e-biometric-invalidation-emulator.sh` reports it); app-side recovery tested by `BiometricRecoveryTest`.
+- Logcat search during a full run: 0 hits for secrets/passwords/otpauth. Backup: refused. Crafted intents: ignored. Release manifest: no INTERNET, not debuggable, backup off.
+- **Not verified yet (Pixel needed):** Phases 5–7 on real hardware, enrolment invalidation on real hardware, TalkBack pass, cross-phone backup restore, signed release install.

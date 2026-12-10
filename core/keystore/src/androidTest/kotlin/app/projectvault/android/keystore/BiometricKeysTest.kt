@@ -44,7 +44,9 @@ class BiometricKeysTest {
         assertTrue("auth on every use", d.authPerUse)
         assertTrue("invalidated by new enrolment", d.invalidatedByEnrollment)
         if (d.strongBiometricOnly != null) assertTrue("strong biometrics only", d.strongBiometricOnly!!)
-        assertTrue("inside secure hardware", d.inSecureHardware)
+        // Emulators have a software-only Keystore; real phones (Android 10+ with fingerprint) have a TEE.
+        // The app reports which (Security centre), so only real hardware must pass this line.
+        if (!isEmulator()) assertTrue("inside secure hardware", d.inSecureHardware)
         if (d.strongBox != null) assertEquals("reported StrongBox matches", strongBox, d.strongBox)
         android.util.Log.i("PVBench", "biometric key: strongBox=$strongBox inSecureHardware=${d.inSecureHardware}")
     }
@@ -77,4 +79,8 @@ class BiometricKeysTest {
         assertEquals(BiometricKeys.CipherResult.Missing, keys.cipherForDecryption(ByteArray(12)))
         assertEquals(BiometricKeys.CipherResult.Missing, keys.cipherForEncryption())
     }
+
+    private fun isEmulator(): Boolean =
+        android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.PRODUCT.startsWith("sdk_gphone") ||
+            android.os.Build.HARDWARE.contains("ranchu")
 }

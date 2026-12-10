@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.projectvault.android.data.AuthOutcome
 import app.projectvault.android.data.BiometricStart
 import app.projectvault.android.data.VaultController
@@ -72,8 +74,9 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
         }
     }
 
-    // Offer the fingerprint prompt straight away, once, when biometrics are set up.
-    LaunchedEffect(Unit) { if (canUseBiometric) biometric() }
+    // Offer the fingerprint prompt whenever this screen is actually in front of the user. Not while
+    // in the background: a prompt prepared then can go stale (e.g. a fingerprint added meanwhile).
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { if (canUseBiometric && !working) biometric() }
 
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

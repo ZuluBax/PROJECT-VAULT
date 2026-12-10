@@ -1,6 +1,7 @@
 import com.android.build.api.artifact.SingleArtifact
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -20,17 +21,37 @@ android {
         applicationId = "app.projectvault.android"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0-rc1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Release signing (Phase 8). The key and its password live OUTSIDE the repo and outside Google
+    // Drive; ~/.gradle/gradle.properties points to them with `projectvault.signing=<path>/keystore.properties`.
+    // Without that property (e.g. on another PC) release builds are simply left unsigned.
+    val signingProps = providers.gradleProperty("projectvault.signing").orNull
+        ?.let { file(it) }?.takeIf { it.isFile }
+        ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
+    signingConfigs {
+        if (signingProps != null) {
+            create("release") {
+                storeFile = file(signingProps.getProperty("storeFile"))
+                storePassword = signingProps.getProperty("storePassword")
+                keyAlias = signingProps.getProperty("keyAlias")
+                keyPassword = signingProps.getProperty("keyPassword")
+                enableV1Signing = false // minSdk 29: v2+ only
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signing is set up in Phase 8. The key must live outside the repo and outside Google Drive.
         }
     }
 
@@ -69,6 +90,12 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
+
+    constraints {
+        // CVE-2026-102554 (GHSA-xxph-c9ww-hj94): Guava < 33.7.2 deserialisation memory exhaustion. Pulled in by
+        // CameraX. Not reachable here (the app never deserialises Java objects), but the fix costs nothing.
+        implementation("com.google.guava:guava:33.8.0-android") { because("CVE-2026-102554, fixed in 33.7.2") }
+    }
 
     testImplementation(libs.junit)
     androidTestImplementation(project(":core:crypto")) // Argon2 benchmark on real hardware

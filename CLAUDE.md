@@ -11,6 +11,12 @@ Commands (JAVA_HOME=~/Applications/android-studio/jbr):
 - New permission? Add it to `allowedPermissions` in app/build.gradle.kts ONLY with an approved reason.
 - Changed a dependency? Regenerate gradle/verification-metadata.xml (see README).
 
+Helper scripts: `scripts/check-dependencies.sh` (OSV scan of shipped libraries), `scripts/e2e-biometric-emulator.sh`
+and `scripts/e2e-biometric-invalidation-emulator.sh` (Android 10 emulator with PIN 1111 + fingerprint; unlock it and
+`adb shell svc power stayon true` before UI tests or they hang on the lock screen).
+Release signing: key in ~/.config/projectvault-signing (never in repo or Drive), see docs/RELEASE.md.
+Vault operations in VaultController must go through `critical { }` (mutex + NonCancellable).
+
 Read first: `docs/DEVELOPMENT_STATUS.md` ("Where we left off"), then `docs/ARCHITECTURE.md`
 and `docs/THREAT_MODEL.md`. The full requirements are in `docs/PROJECT_SPEC.md` (§15 = rules for Claude).
 

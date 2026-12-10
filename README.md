@@ -3,7 +3,7 @@
 A security-first, offline Android authenticator (TOTP 2FA codes). No accounts, no cloud, no ads,
 no tracking, no internet permission. Kotlin + Jetpack Compose, Android 10+.
 
-**Status:** Phase 5 of 8 (full interface on top of the encrypted vault). Still for testing only: no backups yet. Not ready for real accounts. See
+**Status:** 1.0.0-rc1, all 8 phases built and tested on emulators; real-phone checks pending. Use test accounts only until the trial in docs/RELEASE.md is done. See
 [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 
 ## Design

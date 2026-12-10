@@ -20,6 +20,7 @@ import javax.crypto.Cipher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -116,7 +117,7 @@ class VaultController(
 
     // ---- create / unlock / lock ---------------------------------------------------------------
 
-    suspend fun create(password: CharSequence): AuthOutcome = mutex.withLock {
+    suspend fun create(password: CharSequence): AuthOutcome = critical {
         withContext(Dispatchers.Default) {
             try {
                 open(manager.create(password))
@@ -129,7 +130,7 @@ class VaultController(
         }
     }
 
-    suspend fun unlockWithPassword(password: CharSequence): AuthOutcome = mutex.withLock {
+    suspend fun unlockWithPassword(password: CharSequence): AuthOutcome = critical {
         guarded { manager.unlock(password) }.also { outcome ->
             if (outcome == AuthOutcome.Success) removeDeadBiometricSlot()
         }
@@ -150,13 +151,20 @@ class VaultController(
     }
 
     /** [cipher] must come from [startBiometricUnlock] and have been authorised by BiometricPrompt. */
-    suspend fun unlockWithBiometric(cipher: Cipher): AuthOutcome = mutex.withLock {
+    suspend fun unlockWithBiometric(cipher: Cipher): AuthOutcome = critical {
         withContext(Dispatchers.Default) {
             try {
                 open(manager.unlockWithBiometric { ciphertext, aad -> cipher.updateAAD(aad); cipher.doFinal(ciphertext) })
                 throttle.recordSuccess()
                 AuthOutcome.Success
             } catch (_: BiometricSlotFailedException) {
+                // If the key died while the prompt was open, handle it exactly like a detected reset.
+                val slot = runCatching { manager.biometricSlot() }.getOrNull()
+                if (slot == null || keys.cipherForDecryption(slot.iv) !is BiometricKeys.CipherResult.Ready) {
+                    keys.deleteKey()
+                    biometricWasReset = true
+                    _state.value = lockedState()
+                }
                 AuthOutcome.BiometricUnavailable
             } catch (_: VaultCorruptedException) {
                 AuthOutcome.Damaged
@@ -207,7 +215,7 @@ class VaultController(
 
     // ---- backup / restore (spec §7) ------------------------------------------------------------
 
-    suspend fun createBackup(backupPassword: CharSequence): BackupOutcome = mutex.withLock {
+    suspend fun createBackup(backupPassword: CharSequence): BackupOutcome = critical {
         withContext(Dispatchers.Default) {
             try {
                 BackupOutcome.Created(requireSession().exportBackup(backupPassword))
@@ -229,7 +237,7 @@ class VaultController(
     fun markBackedUp() { prefs.lastBackupAt = System.currentTimeMillis() / 1000 }
 
     /** Step 1 of restore: decrypt in memory and validate. Nothing changes until [confirmRestore]. */
-    suspend fun checkBackup(bytes: ByteArray, backupPassword: CharSequence): RestoreCheck = mutex.withLock {
+    suspend fun checkBackup(bytes: ByteArray, backupPassword: CharSequence): RestoreCheck = critical {
         val current = requireSession().accounts.size
         withContext(Dispatchers.Default) {
             pendingRestore?.close()
@@ -253,8 +261,8 @@ class VaultController(
     }
 
     /** Step 2: replace the accounts. A failure leaves the current vault exactly as it was. */
-    suspend fun confirmRestore(): Boolean = mutex.withLock {
-        val contents = pendingRestore ?: return@withLock false
+    suspend fun confirmRestore(): Boolean = critical {
+        val contents = pendingRestore ?: return@critical false
         withContext(Dispatchers.IO) {
             try {
                 val s = requireSession()
@@ -277,31 +285,31 @@ class VaultController(
 
     // ---- unlocked-only operations ------------------------------------------------------------
 
-    override suspend fun add(data: ProvisioningData): Account = mutex.withLock {
+    override suspend fun add(data: ProvisioningData): Account = critical {
         withContext(Dispatchers.IO) {
             val s = requireSession()
             s.add(data).also { _accounts.value = s.accounts }
         }
     }
 
-    suspend fun updateAccount(id: String, issuer: String, accountName: String, colour: Int): Boolean = mutex.withLock {
+    suspend fun updateAccount(id: String, issuer: String, accountName: String, colour: Int): Boolean = critical {
         withContext(Dispatchers.IO) { val s = requireSession(); s.update(id, issuer, accountName, colour).also { _accounts.value = s.accounts } }
     }
 
-    suspend fun moveAccount(id: String, toIndex: Int): Boolean = mutex.withLock {
+    suspend fun moveAccount(id: String, toIndex: Int): Boolean = critical {
         withContext(Dispatchers.IO) { val s = requireSession(); s.move(id, toIndex).also { _accounts.value = s.accounts } }
     }
 
-    suspend fun deleteAccount(id: String): Boolean = mutex.withLock {
+    suspend fun deleteAccount(id: String): Boolean = critical {
         withContext(Dispatchers.IO) { val s = requireSession(); s.remove(id).also { _accounts.value = s.accounts } }
     }
 
-    suspend fun verifyPassword(password: CharSequence): AuthOutcome = mutex.withLock {
+    suspend fun verifyPassword(password: CharSequence): AuthOutcome = critical {
         val s = requireSession()
         guarded { s.verifyPassword(password); null }
     }
 
-    suspend fun changePassword(current: CharSequence, new: CharSequence): AuthOutcome = mutex.withLock {
+    suspend fun changePassword(current: CharSequence, new: CharSequence): AuthOutcome = critical {
         val s = requireSession()
         guarded { s.changePassword(current, new); null }
     }
@@ -313,7 +321,7 @@ class VaultController(
     }
 
     /** Step 2: [cipher] was authorised by BiometricPrompt. Stores the biometric copy of the vault key. */
-    suspend fun finishBiometricEnrolment(cipher: Cipher): Boolean = mutex.withLock {
+    suspend fun finishBiometricEnrolment(cipher: Cipher): Boolean = critical {
         withContext(Dispatchers.IO) {
             try {
                 requireSession().enableBiometric(keys.alias) { plaintext, aad ->
@@ -330,7 +338,7 @@ class VaultController(
         }
     }
 
-    suspend fun disableBiometric() = mutex.withLock {
+    suspend fun disableBiometric() = critical {
         withContext(Dispatchers.IO) {
             requireSession().disableBiometric()
             keys.deleteKey()
@@ -342,6 +350,14 @@ class VaultController(
     fun biometricKeyDescription(): BiometricKeys.KeyDescription? = runCatching { keys.describeKey() }.getOrNull()
 
     // ---- helpers ---------------------------------------------------------------------------
+
+    /**
+     * Every vault operation goes through here: one at a time (mutex), and NonCancellable, so once
+     * started it always finishes. Callers run in screen scopes that are cancelled when the screen
+     * changes (e.g. unlocking swaps the unlock screen out). Without this, the follow-up step of an
+     * unlock (removing a dead biometric slot) was abandoned about half the time.
+     */
+    private suspend fun <T> critical(block: suspend () -> T): T = mutex.withLock { withContext(NonCancellable) { block() } }
 
     private fun open(s: VaultSession) {
         session?.close()

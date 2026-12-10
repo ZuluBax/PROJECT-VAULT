@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc1 (2026-12-10): Phases 7–8, hardening and signed release candidate
+- Fixes from security testing: the fingerprint prompt is only prepared while the unlock screen is visible; key storage is described honestly on phones without secure hardware; an unlock can no longer be cut short by the screen changing; the "fingerprint was turned off" notice is now shown; tapping the "I understand" label ticks the box.
+- Guava pinned to 33.8.0-android (CVE-2026-102554; not reachable, fixed anyway).
+- Signed release build (APK + App Bundle); signing key kept outside the repo and Google Drive.
+- Documents: MASVS self-assessment, full security report, compliance check, draft privacy notice, release guide, dependency check and emulator end-to-end scripts.
+
 ## 0.6.0 (unreleased): Phase 6, encrypted backup and restore
 - Security → Backup & restore: encrypted backup file with its own password (must differ from the master), saved wherever you choose, then re-read and checked.
 - Restore: pick the file, enter the backup password, see what's inside, confirm. Replaces the accounts; a failure changes nothing.

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.projectvault.android.data.AuthOutcome
 import app.projectvault.android.data.VaultController
@@ -87,8 +89,12 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     Text("Before you start", style = MaterialTheme.typography.headlineMedium)
                     Text("If you forget your master password, nobody can open your vault: not you, not the developer. That's what keeps it safe.")
                     Text("Protect yourself: once you've added accounts, make an encrypted backup (Security → Backup & restore) and keep your websites' recovery codes somewhere safe.")
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = understood, onCheckedChange = { understood = it }, modifier = Modifier.testTag("understood"))
+                    // The whole row (box and label) toggles, as on most forms: a bigger target, one spoken control.
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(value = understood, role = Role.Checkbox, onValueChange = { understood = it }).testTag("understood"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = understood, onCheckedChange = null)
                         Text("I understand my password can't be recovered.")
                     }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

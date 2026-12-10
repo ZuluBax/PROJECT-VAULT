@@ -72,8 +72,15 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
                 !strongBiometricsAvailable(context) && !biometricOn ->
                     Text("Not available: set up a fingerprint (or Class 3 face unlock) in your phone's settings first.")
                 biometricOn -> {
-                    val where = controller.biometricKeyDescription()?.strongBox?.let { if (it) "StrongBox security chip" else "secure hardware (TEE)" } ?: "secure hardware"
-                    Text("On. The key is stored in your phone's $where and needs your fingerprint every time.")
+                    val key = controller.biometricKeyDescription()
+                    // Spec §11: don't assume every phone has secure key hardware. Say what this one has.
+                    val where = when {
+                        key == null -> "On, but the key couldn't be inspected."
+                        key.strongBox == true -> "On. The key is in your phone's separate StrongBox security chip and needs your fingerprint every time."
+                        key.inSecureHardware -> "On. The key is in your phone's secure hardware (TEE) and needs your fingerprint every time."
+                        else -> "On, but this phone keeps the key in software only (it has no secure key hardware). That's weaker than on most phones; your master password protection is unaffected."
+                    }
+                    Text(where)
                     OutlinedButton(onClick = {
                         scope.launch { controller.disableBiometric(); biometricOn = false; bioMessage = "Fingerprint unlock turned off." }
                     }) { Text("Turn off") }

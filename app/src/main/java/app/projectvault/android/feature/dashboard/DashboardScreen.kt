@@ -66,6 +66,8 @@ fun DashboardScreen(
     onLock: () -> Unit,
     showBackupReminder: Boolean,
     onBackupRestore: () -> Unit,
+    notice: String? = null,
+    onDismissNotice: () -> Unit = {},
 ) {
     val accounts by repository.accounts.collectAsStateWithLifecycle()
     // Plain remember (not rememberSaveable): which code is shown must never be restored later.
@@ -96,6 +98,14 @@ fun DashboardScreen(
                 Button(onClick = onAddAccount) { Text("Add account") }
                 OutlinedButton(onClick = onSecurityCentre) { Text("Security") }
                 OutlinedButton(onClick = onSettings) { Text("Settings") }
+            }
+            if (notice != null) {
+                Card(Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(notice, Modifier.weight(1f).testTag("notice"), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = onDismissNotice) { Text("OK") }
+                    }
+                }
             }
             if (showBackupReminder && accounts.isNotEmpty()) {
                 // Spec §7.3: there is no recovery without a backup, so nudge until one exists.

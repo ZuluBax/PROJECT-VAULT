@@ -152,6 +152,13 @@ A dead biometric slot (key invalidated or missing) is removed after the next pas
 the password slot is never touched. Turning biometrics on from the Security centre needs the
 master password first, then a fingerprint.
 
+## 3.12 Operations always finish (Phase 7)
+
+Every `VaultController` operation runs under one mutex **and** `NonCancellable`. Screens start these
+operations from their own coroutine scopes, which are cancelled when the screen changes. Unlocking swaps the
+unlock screen out, which used to abandon the unlock's follow-up step (removing a dead biometric slot) in
+about 1 run in 3. Found by `BiometricRecoveryTest`; fix confirmed by repeated runs.
+
 ## 3.11 Display and account management (Phase 5)
 
 - Codes: hidden by default, one revealed at a time, auto-hide after 10/30/60 s (default 30), hidden on leaving the app.
