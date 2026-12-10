@@ -2,7 +2,7 @@
 
 ## Where we left off (2026-12-10)
 
-**1.0.0-rc3 installed on the Pixel 2026-12-10 (rooted-device block from rc2; backup message now names file + location). The owner is redoing their backup on rc3; the earlier one went to an unknown location chosen in the file picker.**
+**1.0.0-rc3 installed on the Pixel 2026-12-10 (rooted-device block from rc2; backup message now names file + location). Owner's backup saved and restored successfully on rc3 (18:58); it sits in the phone's Downloads, so copy it off the phone too.**
 
 **Stage: Definition of Done met (spec §14) for release candidate 1.0.0-rc1. The owner is now running the trial
 (docs/RELEASE.md §4) on the Pixel. TalkBack pass: deferred by the owner until after the trial (2026-12-10).**
