@@ -2,7 +2,7 @@
 
 ## Where we left off (2026-12-10)
 
-**1.0.0-rc2 (rooted-device block, ADR 0011) installed on the Pixel 2026-12-10: the Pixel passes the check; the trial continues on rc2.**
+**1.0.0-rc3 installed on the Pixel 2026-12-10 (rooted-device block from rc2; backup message now names file + location). The owner is redoing their backup on rc3; the earlier one went to an unknown location chosen in the file picker.**
 
 **Stage: Definition of Done met (spec §14) for release candidate 1.0.0-rc1. The owner is now running the trial
 (docs/RELEASE.md §4) on the Pixel. TalkBack pass: deferred by the owner until after the trial (2026-12-10).**
