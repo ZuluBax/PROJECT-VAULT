@@ -62,7 +62,9 @@ class BackupRestoreFlowTest {
         rule.onNodeWithTag("backup-password").performTextInput(backupPassword)
         rule.onNodeWithTag("backup-confirm").performTextInput(backupPassword)
         rule.onNodeWithTag("create-backup").performClick()
-        rule.waitForText("Backup saved and checked. Keep the file and its password safe, and separately. When you can, test it by restoring on a spare phone.", 30_000)
+        rule.waitUntil(30_000) {
+            rule.onAllNodes(androidx.compose.ui.test.hasText("Backup saved and checked as \"test-backup.pvbak\" in this phone's storage.", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test fun backupThenRestoreReplacesAccounts() {

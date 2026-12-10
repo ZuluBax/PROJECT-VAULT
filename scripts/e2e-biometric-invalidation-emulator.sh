@@ -2,7 +2,12 @@
 # Run AFTER e2e-biometric-emulator.sh. Enrols another fingerprint (which must destroy the app's Keystore key),
 # then checks the app explains it, unlocks with the master password, and turns fingerprint unlock off cleanly.
 set -euo pipefail
-A="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb -e"
+ADB="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb"
+# Target the EMULATOR by name. Never `adb -e`: that means "any network device" and would also match a phone
+# on Wi-Fi debugging (whose real app and vault this script would wipe).
+EMU=$($ADB devices | awk '$2=="device" && $1 ~ /^emulator-/{print $1}' | head -1)
+[ -n "$EMU" ] || { echo "No emulator running: refusing to run (this script wipes the app on its device)."; exit 3; }
+A="$ADB -s $EMU"
 PW=emulatortest1234
 dump() { $A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; $A shell cat /sdcard/ui.xml; }
 has() { dump | grep -q "text=\"$1"; }

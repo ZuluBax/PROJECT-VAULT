@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc3 (2026-12-10): backup clarity
+- After a backup, the message names the exact file and where it was saved (e.g. "Downloads on this phone" or "Google Drive"), because the file picker can open on a different location than expected.
+- If a backup attempt fails after a file was picked, the empty file is deleted instead of being left behind.
+
 ## 1.0.0-rc2 (2026-12-10): rooted-device block
 - The release app refuses to open on a phone whose security chip can't prove a locked bootloader and genuine
   system (the usual signs of rooting). It explains why, deletes nothing, and offers "Check again". Fully offline.

@@ -73,6 +73,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
         controller.endExpectedBackground()
         if (uri == null) { working = false; exportMessage = "Cancelled."; return@rememberLauncherForActivityResult }
         scope.launch {
+            var saved = false
             exportMessage = when (val outcome = controller.createBackup(backupPw.text)) {
                 is BackupOutcome.Created -> {
                     val ok = withContext(Dispatchers.IO) {
@@ -83,11 +84,13 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                         }.getOrDefault(false)
                     } && controller.verifyBackup(outcome.bytes, backupPw.text)
                     if (ok) {
+                        saved = true
                         controller.markBackedUp()
                         lastBackup = preferences.lastBackupAt
                         backupPw.clearText(); backupConfirm.clearText()
-                        "Backup saved and checked. Keep the file and its password safe, and separately. " +
-                            "When you can, test it by restoring on a spare phone."
+                        // Say exactly where it went: the picker can open on Drive, Recent, etc., not just Downloads.
+                        "Backup saved and checked as \"${displayName(context, uri)}\" in ${locationName(uri)}. " +
+                            "Keep the file and its password safe, and separately. When you can, test it by restoring on a spare phone."
                     } else {
                         "Couldn't save or check the backup file. Try another location."
                     }
@@ -96,6 +99,9 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                 is BackupOutcome.Rejected -> if (outcome.reason == PasswordPolicyException.Reason.TOO_SHORT) "Use at least ${PasswordPolicy.MIN_LENGTH} characters." else "That password is too long."
                 BackupOutcome.OutOfMemory -> "Your phone ran short of memory. Close other apps and try again."
             }
+            // The picker creates an empty file as soon as you tap Save. If we didn't fill it, remove it so it
+            // can't later be mistaken for a backup.
+            if (!saved) withContext(Dispatchers.IO) { deleteQuietly(context, uri) }
             working = false
         }
     }
@@ -226,4 +232,28 @@ private fun readCapped(input: java.io.InputStream, limit: Int): ByteArray {
         out.write(buffer, 0, n)
     }
     return out.toByteArray()
+}
+
+private fun displayName(context: android.content.Context, uri: Uri): String =
+    runCatching {
+        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment ?: "the chosen file"
+
+/** Plain-English name of where the picker put the file. */
+private fun locationName(uri: Uri): String = when (uri.authority) {
+    "com.android.providers.downloads.documents" -> "Downloads on this phone"
+    "com.android.externalstorage.documents" -> "this phone's storage"
+    "com.google.android.apps.docs.storage" -> "Google Drive"
+    "com.android.providers.media.documents" -> "this phone's media storage"
+    else -> if (uri.scheme == "file") "this phone's storage" else "the location you chose (${uri.authority})"
+}
+
+private fun deleteQuietly(context: android.content.Context, uri: Uri) {
+    try {
+        android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri)
+    } catch (_: Exception) {
+        // Best effort: some locations don't allow deleting. An empty file is harmless, just untidy.
+    }
 }

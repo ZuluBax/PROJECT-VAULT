@@ -4,7 +4,12 @@
 # setup -> turn on fingerprint -> leave app (auto-lock) -> unlock with fingerprint.
 # WIPES the debug app's data on the emulator. Needs: debug APK built, one emulator running.
 set -euo pipefail
-A="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb -e"
+ADB="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb"
+# Target the EMULATOR by name. Never `adb -e`: that means "any network device" and would also match a phone
+# on Wi-Fi debugging (whose real app and vault this script would wipe).
+EMU=$($ADB devices | awk '$2=="device" && $1 ~ /^emulator-/{print $1}' | head -1)
+[ -n "$EMU" ] || { echo "No emulator running: refusing to run (this script wipes the app on its device)."; exit 3; }
+A="$ADB -s $EMU"
 APK=${APK:-app/build/outputs/apk/debug/app-debug.apk}  # APK=app/build/outputs/apk/release/app-release.apk to test the release build
 PW=emulatortest1234
 
