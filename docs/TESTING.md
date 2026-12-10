@@ -37,3 +37,4 @@ Emulators: `pv_api29` (Android 10, minimum) and `pv_api37` (Android 17). On this
 - 2026-12-10 (Phase 2): `:core:totp` 43/43 unit tests pass. RFC values cross-checked against Python's hmac. 8/8 deliberate bugs caught (mutation checks: sign mask, zero padding, 32-bit counter, secret in toString, no defensive copy, hidden-character check, duplicate parameters, Base32 bad characters).
   On-device 7/7 on Android 10 + Android 17 emulators. On the Pixel 8 Pro: the 3 QR-decoding tests + the screenshot test pass (arm64 native zxing-cpp works); the 3 Compose UI tests could not run because the phone was locked. **Re-run on the unlocked phone.**
   zxing-cpp/CameraX native libraries checked: all 16 KB page-aligned (Google Play requirement).
+- 2026-12-10: Pixel 8 Pro (Android 17), unlocked: on-device tests **7/7 pass** (screenshot blocking, start screen, manual-entry flow incl. correct code + hide-on-leave, invalid entry, 3 QR decoding tests on arm64).

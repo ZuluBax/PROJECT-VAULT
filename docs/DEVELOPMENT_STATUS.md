@@ -2,7 +2,7 @@
 
 ## Where we left off (2026-12-10)
 
-**Stage: Phase 2 done (code engine + adding accounts), except one on-phone test run. Next: Phase 3, the encryption engine.**
+**Stage: Phase 2 done (code engine + adding accounts). Next: Phase 3, the encryption engine.**
 
 Done in Phase 2:
 - `:core:totp`: TOTP/HOTP, Base32, `ProvisioningValidator`, `OtpAuthUriParser` (43 unit tests, RFC vectors, 8/8 mutation checks).
@@ -11,7 +11,7 @@ Done in Phase 2:
 - Accounts are **in memory only** (`InMemoryAccountRepository`) until the Phase 3 vault replaces it.
 
 Still open from Phase 2:
-- **Run the on-device UI tests with the Pixel unlocked** (they failed only because the phone was locked): `ANDROID_SERIAL=<your phone serial from adb devices> ./gradlew :app:connectedDebugAndroidTest` with the screen on.
+- On-device tests 7/7 on the Pixel 8 Pro (2026-12-10). The phone must be unlocked and awake for UI tests.
 - **Manual camera test on the Pixel**: scan the test QR (public example key `JBSWY3DPEHPK3PXP`, "Example Co") and compare the code with another authenticator or `oathtool`.
 
 Earlier notes still true:
@@ -29,7 +29,7 @@ Earlier notes still true:
 |---|---|---|---|
 | 0 | Toolchain + emulators + repo | Emulator runs the app | **Done** (phone pending authorisation) |
 | 1 | Gradle skeleton, navigation, security gates, docs | Builds and runs on API 29 + latest | **Done** on emulators |
-| 2 | TOTP engine, otpauth parser, manual entry, QR | All RFC 6238 vectors pass | **Done** (phone UI run + manual scan pending) |
+| 2 | TOTP engine, otpauth parser, manual entry, QR | All RFC 6238 vectors pass | **Done** (manual camera scan pending) |
 | 3 | Argon2id + AES-GCM + vault file + atomic writes; Argon2 benchmark on Pixel 8 Pro | Tamper tests pass | Next |
 | 4 | Password + biometric unlock, invalidation recovery, auto-lock | Tested on emulator + phone | |
 | 5 | Full UI, hide/reveal, settings, themes, accessibility | No accidental code exposure | |
