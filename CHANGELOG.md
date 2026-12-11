@@ -3,6 +3,9 @@
 ## Unreleased
 - Clearer wording in the "backup saved" message (feedback from a tester): it now says "Backup saved and
   checked. It's in your Download folder, called …" and explains where to keep the file and its password.
+- "Save somewhere else (cloud, SD card)…" is now "Choose where to save…", with a short tip on reaching Google
+  Drive or an SD card from the file picker's ☰ menu (the picker opens on phone storage, not the cloud).
+- Auto-lock is now set only in the Security centre (it appeared in both Settings and the Security centre).
 
 ## 1.0.0-rc7 (2026-12-11): reliable backups
 - Fixed: on some phones (seen on a OnePlus with ColorOS) creating a backup did nothing, with no file and no

@@ -191,21 +191,27 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                                 throw e // the screen is gone; don't break structured cancellation
                             } catch (e: Exception) {
                                 // Must never end silently (the original ColorOS bug): always say something.
-                                exportMessage = "Couldn't save the backup. Try \"Save somewhere else\" below."
+                                exportMessage = "Couldn't save the backup. Try \"Choose where to save\" below."
                             } finally {
                                 working = false
                             }
                         }
                     }
                 }, modifier = Modifier.testTag("create-backup")) { Text("Save backup to this phone") }
-                // Secondary path: let the user pick any location (cloud, SD card) via the system picker.
+                // Secondary path: let the user pick any location via the system picker.
                 TextButton(onClick = {
                     if (backupPasswordsOk()) {
                         working = true
                         controller.expectBackgroundFor()
                         createFile.launch(backupFileName())
                     }
-                }, modifier = Modifier.testTag("create-backup-elsewhere")) { Text("Save somewhere else (cloud, SD card)…") }
+                }, modifier = Modifier.testTag("create-backup-elsewhere")) { Text("Choose where to save…") }
+                // The picker opens on phone storage; Drive and SD cards only show up in its side menu.
+                Text(
+                    "Opens your phone's file picker. To save to Google Drive or an SD card, tap the menu (☰) " +
+                        "in the picker and choose it there. Drive only shows up if its app is installed.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
 
             HorizontalDivider()
@@ -326,7 +332,7 @@ private suspend fun saveBackupToDownloads(
             "Backup saved and checked. It's in your Download folder, called \"${displayName(context, uri)}\". " +
                 "To find it, open your Files app. " + BACKUP_SAFETY_TIP
         } else {
-            "Couldn't save the backup to this phone. Try \"Save somewhere else\" below."
+            "Couldn't save the backup to this phone. Try \"Choose where to save\" below."
         }
     }
     BackupOutcome.SameAsMaster -> "Use a different password from your master password."

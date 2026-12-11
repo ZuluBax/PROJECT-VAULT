@@ -29,7 +29,7 @@ Three changes (`:app`), no change to the crypto or the vault format:
    lands in the public `Download/` folder that every file manager can see. Needs **no storage permission**
    on Android 10+ (our minimum). It writes, reads back and byte-compares, then decrypts to verify, exactly
    as before. `writeToDownloads` + `saveBackupToDownloads` in `BackupRestoreScreen.kt`.
-2. **The system picker stays as a secondary option** — "Save somewhere else (cloud, SD card)…" — for users
+2. **The system picker stays as a secondary option** — "Choose where to save…" (renamed 2026-12-11: the picker opens on phone storage, so the old "(cloud, SD card)" label misled; a hint now explains the picker's ☰ menu) — for users
    who deliberately want Drive or a removable card. That path now also reports a clear message for every
    outcome, including the locked case, so it can never again do nothing.
 3. **`createBackup` handles a locked vault** (returns new `BackupOutcome.Locked` instead of throwing), and

@@ -494,7 +494,7 @@ The design should be premium, minimalist and security-focused.
 - Dark theme.
 - Light theme.
 - Follow system appearance.
-- Lock timeout.
+- (Lock timeout lives only in the Security centre, screen 6: it was in both and confused testers, 2026-12-11.)
 - Code reveal duration.
 - About and version information.
 

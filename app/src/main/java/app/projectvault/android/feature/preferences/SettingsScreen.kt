@@ -19,7 +19,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -30,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.projectvault.android.data.AppPreferences
 import app.projectvault.android.data.CLIPBOARD_SECONDS_OPTIONS
-import app.projectvault.android.data.LockTimeout
 import app.projectvault.android.data.REVEAL_SECONDS_OPTIONS
 import app.projectvault.android.data.ThemeMode
 
@@ -40,7 +38,6 @@ fun SettingsScreen(preferences: AppPreferences, onBack: () -> Unit) {
     val theme by preferences.themeMode.collectAsStateWithLifecycle()
     var reveal by remember { mutableIntStateOf(preferences.revealSeconds) }
     var clipboard by remember { mutableIntStateOf(preferences.clipboardClearSeconds) }
-    var timeout by remember { mutableStateOf(preferences.lockTimeout) }
     val context = LocalContext.current
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?" }
 
@@ -56,8 +53,7 @@ fun SettingsScreen(preferences: AppPreferences, onBack: () -> Unit) {
             Choices(REVEAL_SECONDS_OPTIONS, reveal, { "$it seconds" }) { reveal = it; preferences.revealSeconds = it }
             Section("Clear copied codes from the clipboard after")
             Choices(CLIPBOARD_SECONDS_OPTIONS, clipboard, { "$it seconds" }) { clipboard = it; preferences.clipboardClearSeconds = it }
-            Section("Lock automatically when you leave the app")
-            Choices(LockTimeout.entries, timeout, { it.label }) { timeout = it; preferences.lockTimeout = it }
+            Text("Auto-lock is in the Security centre, with your other security settings.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp))
             HorizontalDivider()
             Section("About")
             Text("Project Vault $version")
