@@ -2,13 +2,13 @@
 
 ## Where we left off (2026-12-11)
 
-**Released as 1.0.0-rc8 (GitHub pre-release v1.0.0-rc8, 2026-12-11).** The trial user confirmed rc7's
+**Now 0.9.0-beta.1 (GitHub pre-release v0.9.0-beta.1, 2026-12-11), the same code as rc8.** The owner pointed out the app is still in development, so it must not be called a release candidate: versions are `0.x.y-beta.N` until it is genuinely public-ready (docs/RELEASE.md "Versioning"); the old rc releases stay on GitHub with a "mislabelled development build" note. Before that: **released as 1.0.0-rc8 (2026-12-11).** The trial user confirmed rc7's
 "Save backup to this phone" works on the OnePlus (file found in Downloads). rc8 fixes their further reports:
 the wrong-password wait vanished after reopening the app (UI only: attempts were already refused unchecked),
 "This will replace your current 0 accounts" on restore into an empty vault, the misleading "(cloud, SD card)"
 picker label, auto-lock appearing in both Settings and Security, plus an 86-item wording review (owner-approved,
 `plain-english-copy` skill). Tests: build, lint, JVM unit tests and 46/46 on-device tests (API 37 emulator).
-**Next: the trial user installs rc8 and retests; owner's Pixel updated to rc8 over the top.**
+**Owner's Pixel updated rc7 → rc8 over the top (2026-12-11). Next: the trial user installs 0.9.0-beta.1 and retests.**
 
 ### rc7 (2026-12-11)
 **Released as 1.0.0-rc7 (GitHub pre-release v1.0.0-rc7, 2026-12-11).** **Owner's Pixel updated rc6 → rc7 over the top (2026-12-11): all accounts kept, and "Save backup to this phone" saved to Downloads (owner confirmed). Waiting on the trial user's OnePlus result.** A trial user on a OnePlus 15 / ColorOS 17
@@ -26,7 +26,7 @@ black — working as intended.
 ### Earlier (2026-12-10)
 **1.0.0-rc3 installed on the Pixel 2026-12-10 (rooted-device block from rc2; backup message now names file + location). Owner's backup saved and restored successfully on rc3 (18:58); it sits in the phone's Downloads, so copy it off the phone too.** (rc6 is the latest published pre-release on GitHub.)
 
-**Stage: Definition of Done met (spec §14) for release candidate 1.0.0-rc1. The owner is now running the trial
+**Stage: Definition of Done met (spec §14) for the build first labelled 1.0.0-rc1 (really a development build; see Versioning in RELEASE.md). The owner is now running the trial
 (docs/RELEASE.md §4) on the Pixel. TalkBack pass: deferred by the owner until after the trial (2026-12-10).**
 
 The Pixel now holds the owner's real install: app UI tests run on emulators only (see CLAUDE.md).

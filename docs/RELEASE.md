@@ -11,6 +11,13 @@
 - For Google Play later: enrol in **Play App Signing**. Google holds the app signing key, and this key
   becomes the *upload* key, which can be reset with Google if lost.
 
+## Versioning
+- While in development: `0.x.y-beta.N` (for example 0.9.0-beta.1, then beta.2, …), published as GitHub pre-releases.
+- A release candidate (`-rc.N`) only when the app is feature-complete, fully tested and polished, and the owner
+  agrees it is ready for the public. 1.0.0 is the first public release.
+- `versionCode` goes up by 1 every release so updates install over the top. (1.0.0-rc1 to rc8, 2026-12-10/11,
+  were mislabelled development builds; their GitHub releases carry a note saying so.)
+
 ## 2. Build and check a release
 ```
 ./gradlew clean assembleRelease bundleRelease lint test

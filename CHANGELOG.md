@@ -1,5 +1,12 @@
 # Changelog
 
+Versions 1.0.0-rc1 to 1.0.0-rc8 below were development builds that were wrongly labelled "release candidate".
+From 0.9.0-beta.1 the app uses beta versions until it is genuinely ready for the public.
+
+## 0.9.0-beta.1 (2026-12-11): renamed to beta
+- Same app as 1.0.0-rc8, renamed to show that Project Vault is still in development. Installs over any earlier
+  build and keeps your accounts.
+
 ## 1.0.0-rc8 (2026-12-11): tester fixes and clearer wording
 - Fixed (tester report): restoring into an empty vault warned "This will replace your current 0 accounts".
   The warning and the red "Replace my accounts" button now appear only when accounts would be replaced.
