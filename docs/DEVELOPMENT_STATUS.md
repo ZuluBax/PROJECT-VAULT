@@ -2,7 +2,7 @@
 
 ## Where we left off (2026-12-11)
 
-**Backup save fix (in the working tree, not yet built/released).** A trial user on a OnePlus 15 / ColorOS 17
+**Released as 1.0.0-rc7 (GitHub pre-release v1.0.0-rc7, 2026-12-11).** A trial user on a OnePlus 15 / ColorOS 17
 reported that creating a backup "did nothing" — no file, no message. Root cause: the vault could lock while
 the system file picker was open (ColorOS screen-off + the 120 s grace running out), and `createBackup` then
 threw an uncaught exception, so the save died silently. Fix (ADR 0014): a new primary "Save backup to this
@@ -10,8 +10,8 @@ phone" button writes straight to Downloads via MediaStore (no picker, no backgro
 the picker stays as a secondary "save somewhere else" option, `createBackup` now reports a locked vault
 instead of throwing, `onScreenOff` honours the picker grace window, and the grace is 300 s. Also: backing up an empty vault is now blocked with a clear message (owner request). Tested on the
 API 37 emulator (`DownloadsBackupTest`, `BackupLockRaceTest`, existing backup/lock suites), JVM unit tests
-and lint all green. **Next: bump to rc7, build + sign a new APK, and give it to the trial user** (and the
-owner may want it too). FLAG_SECURE blocks screen-recording the app, which is why the user's bug video was
+and lint all green. **Next: the trial user installs rc7 and makes a backup with "Save backup to this phone"; the owner can
+update the Pixel from rc6 by installing over it (same signing key, vault kept).** FLAG_SECURE blocks screen-recording the app, which is why the user's bug video was
 black — working as intended.
 
 ### Earlier (2026-12-10)
