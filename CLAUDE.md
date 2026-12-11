@@ -38,3 +38,4 @@ Hard rules (from the spec, never break):
 - Secrets never go in navigation arguments, `rememberSaveable` or `SavedStateHandle`: Android can write those to disk.
 - Signing keys never go in the repo or in Google Drive.
 - Load the `secure-by-default` skill for security work; results go in `docs/SECURITY.md`.
+- Load the `plain-english-copy` skill when adding, changing or reviewing any text a user can see.
