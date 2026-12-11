@@ -31,7 +31,7 @@ This is a self-assessment, not a certification (spec §15).
 | 23 | Exposed files | N/A | No server. Vault in `noBackupFilesDir`; app data excluded from backup and device transfer (`bmgr`: "Backup is not allowed"). |
 | 24 | Scan Git history | OK | `gitleaks git` and `gitleaks dir`: no leaks (one test value marked `gitleaks:allow` after triage: Base32 of "1234567890"). |
 | 25 | Revoke leaked keys | N/A | None leaked. |
-| 26 | Full security review + pentest | OK | Attacker review done per threat model (R1–R24), MASVS v2 table, crypto review below. Found and fixed during the project: header not authenticated during biometric unlock (Phase 4), double back-navigation after delete (Phase 5), API-33-only call in restore (Phase 6), stale biometric prompt prepared in background, misleading "secure hardware" text on devices without it, and unlock follow-up cancelled by screen change (Phase 7). Live pentest (docs/PENTEST.md): all non-root attacks resisted; A3 memory-copy churn fixed (61→5). |
+| 26 | Full security review + pentest | OK | Attacker review done per threat model (R1–R24), MASVS v2 table, crypto review below. Found and fixed during the project: header not authenticated during biometric unlock (Phase 4), double back-navigation after delete (Phase 5), API-33-only call in restore (Phase 6), stale biometric prompt prepared in background, misleading "secure hardware" text on devices without it, and unlock follow-up cancelled by screen change (Phase 7). Live pentest (docs/PENTEST.md): all non-root attacks resisted; A3 memory-copy churn fixed (61→5). Trial (post-rc6): backup save silently failed on ColorOS when the vault locked while the picker was open — `createBackup` now reports a locked vault instead of throwing, and a local MediaStore "Save to this phone" path avoids the picker entirely (ADR 0014). |
 | 27 | Test + report | OK | See Verification. |
 | + | Rooted-device block (owner request) | OK (rc2) | Release refuses unverifiable phones via offline key attestation (ADR 0011). Pixel verification pending. |
 
@@ -41,6 +41,7 @@ This is a self-assessment, not a certification (spec §15).
 - AAD: slot wraps bound to slot type, vault id, format version (and Keystore alias); vault body and backup bound to their entire headers. Every byte of both files is tamper-tested.
 - Keys: DEK random 256-bit; KEK from Argon2id (64 MiB, 2 passes, 1 lane; 32-byte salt); backup key independent with its own salt. Keys and passwords wiped after use where Kotlin allows.
 - Settings stored per file, range-checked before use (resource exhaustion), upgraded on password change.
+- Screen-off lock (ADR 0013 #2) is immediate, with one scoped exception: during the short, one-shot grace window the app opens just before launching the system file picker it defers the lock to the end of that window instead of locking instantly (never past it), so a picker-induced screen-off can't silently abandon a backup (ADR 0014). `ScreenOffLockTest` covers the normal immediate case; `AutoLockTest` covers "grace delays but still locks".
 - Known limits (accepted, documented): JVM strings and GC copies can't be wiped; clock-forward skips the in-app throttle; emulator software Keystores don't enforce enrolment invalidation (confirmed enforced on the Pixel, 2026-12-10).
 
 ## Accepted risks (owner sign-off needed before public release)

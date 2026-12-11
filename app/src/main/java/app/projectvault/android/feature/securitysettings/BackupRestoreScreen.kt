@@ -1,6 +1,10 @@
 package app.projectvault.android.feature.securitysettings
 
+import android.content.ContentValues
+import android.content.Context
 import android.net.Uri
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -50,8 +54,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Spec §7: manual encrypted backups only, through Android's file picker (no storage permission).
- * The app never chooses a cloud location: the user does, and the file is encrypted before it leaves.
+ * Spec §7: manual encrypted backups only, no storage permission. The file is always encrypted before it is
+ * written. The primary button saves to this phone's local Downloads via MediaStore (reliable and findable,
+ * and never leaves the app so the vault can't lock mid-save — see ADR 0014); a secondary button uses the
+ * system file picker for any other location (cloud, SD card). The app never auto-uploads anywhere.
  */
 @Composable
 fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences, onBack: () -> Unit) {
@@ -100,6 +106,9 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                 is BackupOutcome.Weak -> outcome.reasons.firstOrNull() ?: "Choose a stronger backup password."
                 is BackupOutcome.Rejected -> if (outcome.reason == PasswordPolicyException.Reason.TOO_SHORT) "Use at least ${PasswordPolicy.MIN_LENGTH} characters." else "That password is too long."
                 BackupOutcome.OutOfMemory -> "Your phone ran short of memory. Close other apps and try again."
+                BackupOutcome.Locked -> "Your vault locked while the file picker was open, so the backup wasn't made. " +
+                    "Try again, and this time use \"Save backup to this phone\" — it's quicker and doesn't leave the app."
+                BackupOutcome.Empty -> EMPTY_VAULT_MESSAGE
             }
             // The picker creates an empty file as soon as you tap Save. If we didn't fill it, remove it so it
             // can't later be mistaken for a backup.
@@ -127,6 +136,23 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
         }
     }
 
+    fun backupFileName(): String {
+        val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(Date())
+        return "project-vault-backup-$day.pvbak"
+    }
+
+    // Returns true when there is something to back up and the two passwords match and are long enough;
+    // otherwise sets the message and returns false. Runs before the file picker, so an empty vault never opens it.
+    fun backupPasswordsOk(): Boolean {
+        exportMessage = when {
+            controller.accounts.value.isEmpty() -> EMPTY_VAULT_MESSAGE
+            backupPw.text.toString() != backupConfirm.text.toString() -> "The two passwords don't match."
+            backupPw.text.length < PasswordPolicy.MIN_LENGTH -> "Use at least ${PasswordPolicy.MIN_LENGTH} characters."
+            else -> null
+        }
+        return exportMessage == null
+    }
+
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
@@ -149,19 +175,37 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                     CircularProgressIndicator(); Text("Encrypting and checking…")
                 }
             } else {
+                // Primary path: save straight into this phone's Downloads with no file picker. This never
+                // leaves the app, so the vault can't lock mid-save, and the file always lands somewhere every
+                // file manager can see it.
                 Button(onClick = {
-                    exportMessage = when {
-                        backupPw.text.toString() != backupConfirm.text.toString() -> "The two passwords don't match."
-                        backupPw.text.length < PasswordPolicy.MIN_LENGTH -> "Use at least ${PasswordPolicy.MIN_LENGTH} characters."
-                        else -> null
+                    if (backupPasswordsOk()) {
+                        working = true
+                        scope.launch {
+                            try {
+                                exportMessage = saveBackupToDownloads(context, controller, backupFileName(), backupPw.text) {
+                                    lastBackup = preferences.lastBackupAt
+                                    backupPw.clearText(); backupConfirm.clearText()
+                                }
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e // the screen is gone; don't break structured cancellation
+                            } catch (e: Exception) {
+                                // Must never end silently (the original ColorOS bug): always say something.
+                                exportMessage = "Couldn't save the backup. Try \"Save somewhere else\" below."
+                            } finally {
+                                working = false
+                            }
+                        }
                     }
-                    if (exportMessage == null) {
+                }, modifier = Modifier.testTag("create-backup")) { Text("Save backup to this phone") }
+                // Secondary path: let the user pick any location (cloud, SD card) via the system picker.
+                TextButton(onClick = {
+                    if (backupPasswordsOk()) {
                         working = true
                         controller.expectBackgroundFor()
-                        val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(Date())
-                        createFile.launch("project-vault-backup-$day.pvbak")
+                        createFile.launch(backupFileName())
                     }
-                }, modifier = Modifier.testTag("create-backup")) { Text("Create backup file") }
+                }, modifier = Modifier.testTag("create-backup-elsewhere")) { Text("Save somewhere else (cloud, SD card)…") }
             }
 
             HorizontalDivider()
@@ -258,5 +302,73 @@ private fun deleteQuietly(context: android.content.Context, uri: Uri) {
         android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri)
     } catch (_: Exception) {
         // Best effort: some locations don't allow deleting. An empty file is harmless, just untidy.
+    }
+}
+
+/**
+ * Encrypts the vault and writes it straight into the public Downloads folder via MediaStore. No storage
+ * permission is needed on Android 10+ (our minimum), and crucially this does not open the system file
+ * picker, so the app never goes to the background and the vault can't lock part-way through (the bug that
+ * made backups silently fail on some ColorOS phones). Returns the message to show the user.
+ */
+private suspend fun saveBackupToDownloads(
+    context: Context,
+    controller: VaultController,
+    fileName: String,
+    password: CharSequence,
+    onSaved: () -> Unit,
+): String = when (val outcome = controller.createBackup(password)) {
+    is BackupOutcome.Created -> {
+        val uri = withContext(Dispatchers.IO) { writeToDownloads(context, fileName, outcome.bytes) }
+        if (uri != null && controller.verifyBackup(outcome.bytes, password)) {
+            controller.markBackedUp()
+            onSaved()
+            "Backup saved and checked as \"${displayName(context, uri)}\" in Downloads on this phone. " +
+                "Open your Files app and look in the Download folder. Keep the file and its password safe, and " +
+                "separately. When you can, test it by restoring on a spare phone."
+        } else {
+            "Couldn't save the backup to this phone. Try \"Save somewhere else\" below."
+        }
+    }
+    BackupOutcome.SameAsMaster -> "Use a different password from your master password."
+    is BackupOutcome.Weak -> outcome.reasons.firstOrNull() ?: "Choose a stronger backup password."
+    is BackupOutcome.Rejected ->
+        if (outcome.reason == PasswordPolicyException.Reason.TOO_SHORT) "Use at least ${PasswordPolicy.MIN_LENGTH} characters."
+        else "That password is too long."
+    BackupOutcome.OutOfMemory -> "Your phone ran short of memory. Close other apps and try again."
+    BackupOutcome.Locked -> "Your vault locked before the backup was made. Open the app again and create the backup — it only takes a moment."
+    BackupOutcome.Empty -> EMPTY_VAULT_MESSAGE
+}
+
+private const val EMPTY_VAULT_MESSAGE = "There's nothing to back up yet. Add an account first."
+
+/**
+ * Writes [bytes] to a new file in Downloads, then reads it back and checks it matches. Returns the file's
+ * Uri on success (so the caller can show its real name), or null if anything went wrong. A half-written
+ * file is removed so it can't be mistaken for a good backup.
+ */
+private fun writeToDownloads(context: Context, fileName: String, bytes: ByteArray): Uri? {
+    val resolver = context.contentResolver
+    val values = ContentValues().apply {
+        put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+        put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+        put(MediaStore.Downloads.IS_PENDING, 1) // hidden from other apps until we finish writing
+    }
+    var uri: Uri? = null
+    return try {
+        uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
+        resolver.openOutputStream(uri, "w")!!.use { it.write(bytes) }
+        val readBack = resolver.openInputStream(uri)!!.use { it.readBytes() }
+        if (!readBack.contentEquals(bytes)) {
+            runCatching { resolver.delete(uri!!, null, null) }
+            return null
+        }
+        values.clear(); values.put(MediaStore.Downloads.IS_PENDING, 0)
+        resolver.update(uri, values, null, null)
+        uri
+    } catch (_: Exception) {
+        uri?.let { runCatching { resolver.delete(it, null, null) } }
+        null
     }
 }

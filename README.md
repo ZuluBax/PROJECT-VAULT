@@ -13,7 +13,7 @@ steps and how to verify the download. (Won't run on a rooted phone — by design
 
 **On a phone:** scan the QR code to open the releases page, then download the APK.
 
-**Status:** 1.0.0-rc6, a release candidate in testing. Keep using your current authenticator alongside it
+**Status:** 1.0.0-rc7, a release candidate in testing. Keep using your current authenticator alongside it
 and keep a backup until the trial in [docs/RELEASE.md](docs/RELEASE.md) is done. See
 [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 

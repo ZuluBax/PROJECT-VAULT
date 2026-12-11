@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-rc7 (2026-12-11): reliable backups
+- Fixed: on some phones (seen on a OnePlus with ColorOS) creating a backup did nothing, with no file and no
+  message. The vault could lock while the file picker was open, and the save then failed silently.
+- New "Save backup to this phone" button saves straight to Downloads without the file picker, so it can't be
+  interrupted and the file is always easy to find. "Save somewhere else (cloud, SD card)…" is still there.
+- Every backup attempt now ends with a clear message, including when the vault locked.
+- You can no longer back up an empty vault: the app says there's nothing to back up yet.
+
 ## 1.0.0-rc6 (2026-12-10): security hardening
 - Stronger passwords: weak or very common master/backup passwords are now refused, with a live strength
   meter and a nudge toward passphrases.

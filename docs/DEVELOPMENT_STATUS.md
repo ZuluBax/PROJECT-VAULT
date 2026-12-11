@@ -1,8 +1,21 @@
 # Project Vault: Development Status
 
-## Where we left off (2026-12-10)
+## Where we left off (2026-12-11)
 
-**1.0.0-rc3 installed on the Pixel 2026-12-10 (rooted-device block from rc2; backup message now names file + location). Owner's backup saved and restored successfully on rc3 (18:58); it sits in the phone's Downloads, so copy it off the phone too.**
+**Backup save fix (in the working tree, not yet built/released).** A trial user on a OnePlus 15 / ColorOS 17
+reported that creating a backup "did nothing" — no file, no message. Root cause: the vault could lock while
+the system file picker was open (ColorOS screen-off + the 120 s grace running out), and `createBackup` then
+threw an uncaught exception, so the save died silently. Fix (ADR 0014): a new primary "Save backup to this
+phone" button writes straight to Downloads via MediaStore (no picker, no backgrounding, always findable),
+the picker stays as a secondary "save somewhere else" option, `createBackup` now reports a locked vault
+instead of throwing, `onScreenOff` honours the picker grace window, and the grace is 300 s. Also: backing up an empty vault is now blocked with a clear message (owner request). Tested on the
+API 37 emulator (`DownloadsBackupTest`, `BackupLockRaceTest`, existing backup/lock suites), JVM unit tests
+and lint all green. **Next: bump to rc7, build + sign a new APK, and give it to the trial user** (and the
+owner may want it too). FLAG_SECURE blocks screen-recording the app, which is why the user's bug video was
+black — working as intended.
+
+### Earlier (2026-12-10)
+**1.0.0-rc3 installed on the Pixel 2026-12-10 (rooted-device block from rc2; backup message now names file + location). Owner's backup saved and restored successfully on rc3 (18:58); it sits in the phone's Downloads, so copy it off the phone too.** (rc6 is the latest published pre-release on GitHub.)
 
 **Stage: Definition of Done met (spec §14) for release candidate 1.0.0-rc1. The owner is now running the trial
 (docs/RELEASE.md §4) on the Pixel. TalkBack pass: deferred by the owner until after the trial (2026-12-10).**

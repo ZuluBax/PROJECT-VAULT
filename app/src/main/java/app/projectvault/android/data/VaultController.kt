@@ -59,6 +59,12 @@ sealed interface BackupOutcome {
     data class Rejected(val reason: PasswordPolicyException.Reason) : BackupOutcome
     data class Weak(val reasons: List<String>) : BackupOutcome
     data object OutOfMemory : BackupOutcome
+
+    /** The vault locked (e.g. screen off, or the file picker was open too long) before the backup was made. */
+    data object Locked : BackupOutcome
+
+    /** The vault has no accounts, so there is nothing to back up. */
+    data object Empty : BackupOutcome
 }
 
 /** What the restore screen may show: names and counts only, never secrets. */
@@ -204,6 +210,7 @@ class VaultController(
     }
 
     fun lock() {
+        backgroundGraceUntil = 0 // once locked, any "expected background" window is moot
         pendingLock?.cancel()
         pendingRestore?.close()
         pendingRestore = null
@@ -235,11 +242,26 @@ class VaultController(
 
     fun onAppForeground() { pendingLock?.cancel() }
 
-    /** The screen turned off. Lock immediately (ignores the auto-lock timeout): a strong "away" signal. */
-    fun onScreenOff() { if (session != null) lock() }
+    /**
+     * The screen turned off. Normally lock immediately (ignores the auto-lock timeout): a strong "away"
+     * signal. The one exception is the short window after [expectBackgroundFor]: we deliberately sent the
+     * user to the system file picker, and some phones (e.g. ColorOS opening Google Drive) briefly turn the
+     * screen off as part of that. Locking then would silently abandon the backup. We still never stay
+     * unlocked past the grace window.
+     */
+    fun onScreenOff() {
+        if (session == null) return
+        val grace = backgroundGraceUntil - android.os.SystemClock.elapsedRealtime()
+        if (grace > 0) {
+            pendingLock?.cancel()
+            pendingLock = appScope.launch { delay(grace); lock() }
+        } else {
+            lock()
+        }
+    }
 
     /** Call just before opening the system file picker (backup/restore). One use, at most [seconds]. */
-    fun expectBackgroundFor(seconds: Int = 120) {
+    fun expectBackgroundFor(seconds: Int = 300) {
         backgroundGraceUntil = android.os.SystemClock.elapsedRealtime() + seconds * 1000L
     }
 
@@ -248,9 +270,14 @@ class VaultController(
     // ---- backup / restore (spec §7) ------------------------------------------------------------
 
     suspend fun createBackup(backupPassword: CharSequence): BackupOutcome = critical {
+        if (session == null) return@critical BackupOutcome.Locked
+        if (requireSession().accounts.isEmpty()) return@critical BackupOutcome.Empty
         withContext(Dispatchers.Default) {
             try {
                 BackupOutcome.Created(requireSession().exportBackup(backupPassword))
+            } catch (_: IllegalStateException) {
+                // The vault locked between the check above and here (e.g. screen off mid-encrypt).
+                BackupOutcome.Locked
             } catch (_: BackupPasswordSameAsMasterException) {
                 BackupOutcome.SameAsMaster
             } catch (e: PasswordPolicyException) {
