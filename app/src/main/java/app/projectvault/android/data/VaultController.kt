@@ -427,6 +427,8 @@ class VaultController(
     val passwordProtection get() = session?.passwordProtection
     val wipeAfterFailures: Int get() = prefs.wipeAfterFailures
     val failedAttempts: Int get() = throttle.failureCount()
+    /** Seconds left before another password may be tried (0 = now). Stored on disk, so it survives a restart. */
+    fun secondsToWait(): Long = throttle.secondsToWait()
 
     fun biometricKeyDescription(): BiometricKeys.KeyDescription? = runCatching { keys.describeKey() }.getOrNull()
 

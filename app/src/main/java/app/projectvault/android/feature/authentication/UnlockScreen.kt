@@ -49,7 +49,9 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
     val password = remember { TextFieldState() }
     var working by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    var waitSeconds by remember { mutableLongStateOf(0L) }
+    // Start from the stored wait, not 0: otherwise reopening the app hid the timer and re-enabled Unlock,
+    // so attempts looked like they counted when the controller was refusing them unchecked (tester bug).
+    var waitSeconds by remember { mutableLongStateOf(controller.secondsToWait()) }
     val canUseBiometric = state.biometricEnabled && strongBiometricsAvailable(context)
 
     LaunchedEffect(waitSeconds) {
@@ -58,8 +60,12 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
 
     fun handle(outcome: AuthOutcome) {
         working = false
-        if (outcome is AuthOutcome.Throttled) waitSeconds = outcome.seconds
-        message = outcome.message()
+        if (outcome is AuthOutcome.Throttled) {
+            waitSeconds = outcome.seconds
+            message = null // the live countdown below says it
+        } else {
+            message = outcome.message()
+        }
     }
 
     fun biometric() {
@@ -76,7 +82,10 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
 
     // Offer the fingerprint prompt whenever this screen is actually in front of the user. Not while
     // in the background: a prompt prepared then can go stale (e.g. a fingerprint added meanwhile).
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { if (canUseBiometric && !working) biometric() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        waitSeconds = controller.secondsToWait() // the wall clock kept running while the app was away
+        if (canUseBiometric && !working) biometric()
+    }
 
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -96,7 +105,12 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
             }
             PasswordField(password, "Master password", "unlock-password")
             message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("unlock-message")) }
-            if (waitSeconds > 0) Text("Try again in ${formatWait(waitSeconds)}.")
+            if (waitSeconds > 0) {
+                Text(
+                    "Too many wrong attempts. Try again in ${formatWait(waitSeconds)}.",
+                    modifier = Modifier.testTag("unlock-wait"),
+                )
+            }
             if (working) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator()

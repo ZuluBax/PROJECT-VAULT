@@ -1,6 +1,8 @@
 package app.projectvault.android
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -10,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.projectvault.android.data.VaultState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -87,12 +90,34 @@ class UnlockTest {
             rule.onNodeWithTag("unlock").performClick()
             rule.waitForTag("unlock")
         }
-        rule.waitForText("Too many wrong attempts. Try again in 30 seconds.")
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("unlock-wait").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("unlock-wait").assertTextContains("Too many wrong attempts. Try again in", substring = true)
         rule.onNodeWithTag("unlock").assertIsNotEnabled()
         // Even the RIGHT password is refused during the wait (e.g. after restarting the app, when the
         // button is enabled again): the check happens in the controller, not just in the UI.
         val outcome = kotlinx.coroutines.runBlocking { state.container.vault.unlockWithPassword(TEST_PASSWORD) }
         assertTrue("got $outcome", outcome is app.projectvault.android.data.AuthOutcome.Throttled)
         assertFalse(state.container.vault.state.value == VaultState.Unlocked)
+    }
+
+    /**
+     * Tester bug (2026-12-11): after closing and reopening the app during the wait, the timer vanished and
+     * Unlock was enabled again, so attempts looked like they went through (they were refused unchecked).
+     * The reopened screen must show the remaining wait and keep the button disabled.
+     */
+    @Test fun reopeningTheAppKeepsTheWaitOnScreen() {
+        repeat(5) {
+            rule.onNodeWithTag("unlock-password").performTextInput("wrong password number $it")
+            rule.onNodeWithTag("unlock").performClick()
+            rule.waitForTag("unlock")
+        }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("unlock-wait").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("unlock-wait").assertTextContains("Too many wrong attempts. Try again in", substring = true)
+        val failures = state.container.vault.failedAttempts
+        rule.activityRule.scenario.recreate() // the screen is built again from scratch, as after reopening
+        rule.waitForTag("unlock")
+        rule.onNodeWithTag("unlock").assertIsNotEnabled()
+        rule.onNodeWithTag("unlock-wait").assertExists()
+        assertEquals("no attempt was made or counted", failures, state.container.vault.failedAttempts)
     }
 }

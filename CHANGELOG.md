@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Fixed (tester report): after too many wrong passwords, closing and reopening the app hid the wait timer
+  and re-enabled Unlock. Attempts made then were refused without being checked, so they didn't count, which
+  looked like a loophole. The unlock screen now always shows the remaining wait and keeps Unlock disabled.
 - Clearer wording in the "backup saved" message (feedback from a tester): it now says "Backup saved and
   checked. It's in your Download folder, called …" and explains where to keep the file and its password.
 - "Save somewhere else (cloud, SD card)…" is now "Choose where to save…", with a short tip on reaching Google

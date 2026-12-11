@@ -17,7 +17,7 @@ This is a self-assessment, not a certification (spec §15).
 | 9 | Lock admin routes | N/A | No admin functions. |
 | 10 | Parameterised queries | N/A | No SQL. |
 | 11 | Env variables / secrets | OK | `local.properties`, keystores, `keystore.properties`, `.env` git-ignored; signing config read from a path outside the repo. |
-| 12 | Rate limiting + optional wipe | OK | 5 free attempts, then 30 s doubling to 15 min; optional erase-after-N-wrong (ADR 0013); persisted with `commit()`; applies to unlock, password check and change. Clock-forward bypass documented; Argon2 (~1 s/guess) is the main defence. |
+| 12 | Rate limiting + optional wipe | OK | 5 free attempts, then 30 s doubling to 15 min; optional erase-after-N-wrong (ADR 0013); persisted with `commit()`; applies to unlock, password check and change. Clock-forward bypass documented; Argon2 (~1 s/guess) is the main defence. 2026-12-11 tester report "reopen the app to skip the wait": checked, attempts during the wait are refused unchecked by the controller (correct password too, `UnlockTest.repeatedWrongPasswordsAreThrottled`), so no guesses got through; the UI bug that hid the timer after reopening is fixed (`UnlockTest.reopeningTheAppKeepsTheWaitOnScreen`, seen failing first). |
 | 13 | CORS | N/A | No server. |
 | 14 | Security headers | N/A | No web pages. Android equivalents: FLAG_SECURE, tapjacking filter, exported-component gate. |
 | 15 | Secure cookies | N/A | No cookies. |
