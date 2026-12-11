@@ -2,7 +2,7 @@
 
 ## Where we left off (2026-12-11)
 
-**Released as 1.0.0-rc7 (GitHub pre-release v1.0.0-rc7, 2026-12-11).** A trial user on a OnePlus 15 / ColorOS 17
+**Released as 1.0.0-rc7 (GitHub pre-release v1.0.0-rc7, 2026-12-11).** **Owner's Pixel updated rc6 → rc7 over the top (2026-12-11): all accounts kept, and "Save backup to this phone" saved to Downloads (owner confirmed). Waiting on the trial user's OnePlus result.** A trial user on a OnePlus 15 / ColorOS 17
 reported that creating a backup "did nothing" — no file, no message. Root cause: the vault could lock while
 the system file picker was open (ColorOS screen-off + the 120 s grace running out), and `createBackup` then
 threw an uncaught exception, so the save died silently. Fix (ADR 0014): a new primary "Save backup to this
