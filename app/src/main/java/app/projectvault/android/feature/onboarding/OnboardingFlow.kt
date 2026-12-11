@@ -73,7 +73,7 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                 }
                 Step.PASSWORD -> {
                     Text("Create your master password", style = MaterialTheme.typography.headlineMedium)
-                    Text("At least ${PasswordPolicy.MIN_LENGTH} characters. A short sentence or several random words is strong and easier to remember than symbols.")
+                    Text("At least ${PasswordPolicy.MIN_LENGTH} characters. A short sentence or a few random words are strong and easier to remember than symbols.")
                     PasswordField(password, "Master password", "new-password")
                     PasswordStrengthMeter(password.text)
                     PasswordField(confirm, "Type it again", "confirm-password")

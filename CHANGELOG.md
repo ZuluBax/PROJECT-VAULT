@@ -6,6 +6,8 @@
 - "Save somewhere else (cloud, SD card)…" is now "Choose where to save…", with a short tip on reaching Google
   Drive or an SD card from the file picker's ☰ menu (the picker opens on phone storage, not the cloud).
 - Auto-lock is now set only in the Security centre (it appeared in both Settings and the Security centre).
+- Spelling and grammar pass over every message in the app (for example "Locks 1 minute after you leave the
+  app", "A few random words work well", clearer delete-account and erase-vault warnings).
 
 ## 1.0.0-rc7 (2026-12-11): reliable backups
 - Fixed: on some phones (seen on a OnePlus with ColorOS) creating a backup did nothing, with no file and no

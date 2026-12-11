@@ -148,7 +148,7 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
                 Mode.CHOOSE -> {
                     Text("Your accounts are read on this phone only. Nothing is uploaded.")
                     Text("Google Authenticator", style = MaterialTheme.typography.titleMedium)
-                    Text("In Google Authenticator open the menu → Transfer accounts → Export accounts. It shows one or more QR codes: scan each one here.")
+                    Text("In Google Authenticator, open the menu → Transfer accounts → Export accounts. It shows one or more QR codes: scan each one here.")
                     Button(onClick = { mode = Mode.GOOGLE_SCAN; message = null }) { Text("Scan Google export codes") }
                     HorizontalDivider()
                     Text("Aegis or 2FAS", style = MaterialTheme.typography.titleMedium)
@@ -201,7 +201,7 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
                         Text("Ready to import ${p.toAdd.size} account${if (p.toAdd.size == 1) "" else "s"}:")
                         p.toAdd.take(100).forEach { Text("• ${it.issuer.ifEmpty { it.accountName }}${if (it.issuer.isNotEmpty() && it.accountName.isNotEmpty()) " – ${it.accountName}" else ""}") }
                     }
-                    if (p.duplicates.isNotEmpty()) Text("Already in Project Vault, skipped: ${p.duplicates.size}")
+                    if (p.duplicates.isNotEmpty()) Text("Skipped because they're already in Project Vault: ${p.duplicates.size}")
                     if (p.skipped.isNotEmpty()) {
                         Text("Can't import ${p.skipped.size}:", style = MaterialTheme.typography.titleSmall)
                         p.skipped.take(50).forEach { Text("• ${it.label}: ${it.reason.userMessage}", style = MaterialTheme.typography.bodySmall) }
@@ -223,7 +223,7 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
                     Text("Before removing anything from the other app, open a few accounts here and check the codes match.")
                     val uri = plan?.fileUri
                     if (uri != null) {
-                        Text("The export file may hold your secrets unencrypted. Delete it once you've checked everything works.")
+                        Text("The export file may contain your secrets without encryption. Delete it once you've checked everything works.")
                         OutlinedButton(onClick = {
                             scope.launch {
                                 val deleted = withContext(Dispatchers.IO) { runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }.getOrDefault(false) }

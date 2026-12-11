@@ -117,8 +117,8 @@ fun AccountDetailScreen(controller: VaultController, accountId: String, onBack: 
             title = { Text("Delete ${account.displayTitle}?") },
             text = {
                 Text(
-                    "This removes its codes from Project Vault and can't be undone. Before deleting, make sure you've " +
-                        "turned off two-factor authentication on that website, or have another way to sign in, or you could be locked out.",
+                    "This removes its codes from Project Vault and can't be undone. Before deleting it, turn off " +
+                        "two-factor authentication on that website, or make sure you have another way to sign in. Otherwise you could be locked out.",
                 )
             },
             confirmButton = {

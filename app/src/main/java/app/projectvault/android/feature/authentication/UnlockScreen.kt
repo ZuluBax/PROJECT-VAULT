@@ -89,7 +89,7 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
             if (wipeAfter > 0) {
                 val left = (wipeAfter - controller.failedAttempts).coerceAtLeast(0)
                 Text(
-                    "This vault erases itself after $wipeAfter wrong passwords ($left left).",
+                    "This vault erases itself after $wipeAfter wrong passwords ($left tries left).",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )

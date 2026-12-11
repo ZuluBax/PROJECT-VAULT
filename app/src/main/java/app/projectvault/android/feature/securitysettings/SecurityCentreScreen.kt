@@ -172,20 +172,20 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
                 ) { RadioButton(selected = kdf == option, onClick = null); Text(option.label) }
             }
             Text(
-                "Maximum makes unlocking a little slower but harder to guess. New or changed passwords use this. " +
-                    "To upgrade your current vault now, change your master password above (keeping the same one is fine).",
+                "Maximum makes unlocking a little slower, but makes your password much harder to crack. New or changed passwords use it. " +
+                    "To upgrade your current vault now, change your master password above (you can keep the same password).",
                 style = MaterialTheme.typography.bodySmall,
             )
             HorizontalDivider()
             // ---- Erase after too many wrong attempts (Feature 3, opt-in)
             var wipe by remember { mutableIntStateOf(preferences.wipeAfterFailures) }
-            Text("Erase the vault after wrong passwords", style = MaterialTheme.typography.titleMedium)
+            Text("Erase the vault after too many wrong passwords", style = MaterialTheme.typography.titleMedium)
             Text(
-                "A strong protection for a lost or stolen phone — but if you forget your password and have no backup, your accounts are gone for good.",
+                "Strong protection for a lost or stolen phone. But if you forget your password and have no backup, your accounts are gone for good.",
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
             )
             if (preferences.lastBackupAt == 0L && wipe == 0) {
-                Text("Make a backup first (Backup & restore) before turning this on.", style = MaterialTheme.typography.bodySmall)
+                Text("Make a backup (in Backup & restore) before turning this on.", style = MaterialTheme.typography.bodySmall)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WIPE_OPTIONS.forEach { n ->

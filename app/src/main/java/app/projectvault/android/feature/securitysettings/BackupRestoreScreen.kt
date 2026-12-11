@@ -107,7 +107,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                 is BackupOutcome.Rejected -> if (outcome.reason == PasswordPolicyException.Reason.TOO_SHORT) "Use at least ${PasswordPolicy.MIN_LENGTH} characters." else "That password is too long."
                 BackupOutcome.OutOfMemory -> "Your phone ran short of memory. Close other apps and try again."
                 BackupOutcome.Locked -> "Your vault locked while the file picker was open, so the backup wasn't made. " +
-                    "Try again, and this time use \"Save backup to this phone\" — it's quicker and doesn't leave the app."
+                    "Try again with \"Save backup to this phone\". It's quicker and doesn't leave the app."
                 BackupOutcome.Empty -> EMPTY_VAULT_MESSAGE
             }
             // The picker creates an empty file as soon as you tap Save. If we didn't fill it, remove it so it
@@ -165,7 +165,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
             )
 
             Text("Create an encrypted backup", style = MaterialTheme.typography.titleMedium)
-            Text("Choose a backup password that's different from your master password. Without it, the backup can't be opened, by anyone.")
+            Text("Choose a backup password that's different from your master password. Without it, nobody can open the backup, not even you.")
             PasswordField(backupPw, "Backup password", "backup-password")
             PasswordStrengthMeter(backupPw.text)
             PasswordField(backupConfirm, "Type it again", "backup-confirm")
@@ -341,7 +341,7 @@ private suspend fun saveBackupToDownloads(
         if (outcome.reason == PasswordPolicyException.Reason.TOO_SHORT) "Use at least ${PasswordPolicy.MIN_LENGTH} characters."
         else "That password is too long."
     BackupOutcome.OutOfMemory -> "Your phone ran short of memory. Close other apps and try again."
-    BackupOutcome.Locked -> "Your vault locked before the backup was made. Open the app again and create the backup — it only takes a moment."
+    BackupOutcome.Locked -> "Your vault locked before the backup was made. Unlock the app and try again. It only takes a moment."
     BackupOutcome.Empty -> EMPTY_VAULT_MESSAGE
 }
 

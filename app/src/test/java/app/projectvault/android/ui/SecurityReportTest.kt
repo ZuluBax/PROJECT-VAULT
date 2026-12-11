@@ -59,5 +59,7 @@ class SecurityReportTest {
     @Test fun autoLock() {
         assertEquals(Level.GOOD, SecurityReport.autoLock(LockTimeout.IMMEDIATE).level)
         assertEquals(Level.ADVICE, SecurityReport.autoLock(LockTimeout.MINUTES_5).level)
+        // Reads as a sentence (it once said "Locks after 1 minute of leaving the app").
+        assertTrue(SecurityReport.autoLock(LockTimeout.MINUTE_1).detail.startsWith("Locks 1 minute after you leave the app."))
     }
 }

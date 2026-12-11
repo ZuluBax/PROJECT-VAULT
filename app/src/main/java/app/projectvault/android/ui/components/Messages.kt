@@ -11,7 +11,7 @@ fun AuthOutcome.message(): String? = when (this) {
     is AuthOutcome.Throttled -> "Too many wrong attempts. Try again in ${formatWait(seconds)}."
     is AuthOutcome.WeakPassword -> reasons.firstOrNull() ?: "Choose a stronger password."
     is AuthOutcome.PasswordRejected -> when (reason) {
-        PasswordPolicyException.Reason.TOO_SHORT -> "Use at least ${PasswordPolicy.MIN_LENGTH} characters. A few random words works well."
+        PasswordPolicyException.Reason.TOO_SHORT -> "Use at least ${PasswordPolicy.MIN_LENGTH} characters. A few random words work well."
         PasswordPolicyException.Reason.TOO_LONG -> "That password is too long (maximum ${PasswordPolicy.MAX_LENGTH} characters)."
     }
     AuthOutcome.Damaged -> "The vault file is damaged or was changed, so it can't be opened safely. Restore it from a backup."

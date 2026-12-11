@@ -69,7 +69,7 @@ class ImportFlowTest {
         rule.onNodeWithText("Done").performScrollTo().performClick()
         importOnce()
         rule.waitForText("Nothing new to import.")
-        rule.onNodeWithText("Already in Project Vault, skipped: 3").assertExists()
+        rule.onNodeWithText("Skipped because they're already in Project Vault: 3").assertExists()
         assertEquals(3, state.container.vault.accounts.value.size)
     }
 }

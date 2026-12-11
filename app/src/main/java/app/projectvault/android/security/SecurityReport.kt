@@ -54,7 +54,7 @@ object SecurityReport {
         key == null -> ReportItem("Fingerprint / face unlock", ReportItem.Level.ADVICE, "On, but the key couldn't be inspected.")
         key.strongBox == true -> ReportItem("Fingerprint / face unlock", ReportItem.Level.GOOD, "On. The key is in the separate StrongBox security chip and needs a strong biometric every time.")
         key.inSecureHardware -> ReportItem("Fingerprint / face unlock", ReportItem.Level.GOOD, "On. The key is in secure hardware (TEE) and needs a strong biometric every time.")
-        else -> ReportItem("Fingerprint / face unlock", ReportItem.Level.ADVICE, "On, but this phone keeps the key in software only. Consider using your password only.")
+        else -> ReportItem("Fingerprint / face unlock", ReportItem.Level.ADVICE, "On, but this phone keeps the key in software only. It's safer to turn this off and use only your password.")
     }
 
     /** [vaultChangedAt] and [lastBackupAt] are epoch seconds; 0 = never. */
@@ -67,7 +67,7 @@ object SecurityReport {
 
     fun autoLock(timeout: LockTimeout): ReportItem =
         if (timeout == LockTimeout.IMMEDIATE) ReportItem("Auto-lock", ReportItem.Level.GOOD, "Locks as soon as you leave the app.")
-        else ReportItem("Auto-lock", ReportItem.Level.ADVICE, "Locks ${timeout.label.lowercase()} of leaving the app. \"Immediately\" is safest.")
+        else ReportItem("Auto-lock", ReportItem.Level.ADVICE, "Locks ${timeout.label.removePrefix("After ")} after you leave the app. \"Immediately\" is safest.")
 
     private fun daysAgo(then: Long, now: Long): String {
         val days = ((now - then).coerceAtLeast(0) / 86_400)
