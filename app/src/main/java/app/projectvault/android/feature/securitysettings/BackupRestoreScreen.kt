@@ -225,10 +225,14 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                     Text("Backup from $created with ${s.names.size} account${if (s.names.size == 1) "" else "s"}:", style = MaterialTheme.typography.titleSmall)
                     s.names.take(50).forEach { Text("• $it") }
                     if (s.names.size > 50) Text("…and ${s.names.size - 50} more")
-                    Text(
-                        "This will replace your current ${s.currentCount} account${if (s.currentCount == 1) "" else "s"}.",
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    // Only warn when something would actually be overwritten (an empty vault loses nothing).
+                    val replacing = s.currentCount > 0
+                    if (replacing) {
+                        Text(
+                            "This will replace your current ${s.currentCount} account${if (s.currentCount == 1) "" else "s"}.",
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
@@ -238,9 +242,13 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                                     restoreMessage = if (ok) "Restored. Your accounts are back." else "Restore failed. Nothing was changed."
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                            colors = if (replacing) {
+                                ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
+                            } else {
+                                ButtonDefaults.buttonColors()
+                            },
                             modifier = Modifier.testTag("confirm-restore"),
-                        ) { Text("Replace my accounts") }
+                        ) { Text(if (replacing) "Replace my accounts" else "Restore accounts") }
                         OutlinedButton(onClick = { controller.cancelRestore(); summary = null; restoreBytes = null; restoreMessage = "Cancelled. Nothing was changed." }) { Text("Cancel") }
                     }
                 }

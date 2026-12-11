@@ -93,6 +93,25 @@ class BackupRestoreFlowTest {
         assertEquals(listOf("Backup Me Co", "Second Co"), state.container.vault.accounts.value.map { it.issuer })
     }
 
+    /** Tester bug (2026-12-11): restoring into an empty vault warned "This will replace your current 0 accounts." */
+    @Test fun restoringIntoAnEmptyVaultShowsNoReplaceWarning() {
+        openBackupScreen()
+        createBackup()
+        runBlocking { state.container.vault.accounts.value.forEach { state.container.vault.deleteAccount(it.id) } }
+
+        rule.onNodeWithTag("choose-backup").performScrollTo().performClick()
+        rule.waitForTag("restore-password")
+        rule.onNodeWithTag("restore-password").performScrollTo().performTextInput(backupPassword)
+        rule.onNodeWithTag("check-backup").performScrollTo().performClick()
+        rule.waitForTag("confirm-restore", 30_000)
+        rule.onNodeWithText("This will replace", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Replace my accounts").assertDoesNotExist()
+        rule.onNodeWithText("Restore accounts").assertExists()
+        rule.onNodeWithTag("confirm-restore").performScrollTo().performClick()
+        rule.waitForText("Restored. Your accounts are back.")
+        assertEquals(listOf("Backup Me Co", "Second Co"), state.container.vault.accounts.value.map { it.issuer })
+    }
+
     @Test fun wrongBackupPasswordChangesNothing() {
         openBackupScreen()
         createBackup()

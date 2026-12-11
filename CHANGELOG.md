@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Fixed (tester report): restoring into an empty vault warned "This will replace your current 0 accounts".
+  The warning and the red "Replace my accounts" button now appear only when accounts would be replaced.
 - Fixed (tester report): after too many wrong passwords, closing and reopening the app hid the wait timer
   and re-enabled Unlock. Attempts made then were refused without being checked, so they didn't count, which
   looked like a loophole. The unlock screen now always shows the remaining wait and keeps Unlock disabled.
