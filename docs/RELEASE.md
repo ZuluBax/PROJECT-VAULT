@@ -16,7 +16,7 @@
 - A release candidate (`-rc.N`) only when the app is feature-complete, fully tested and polished, and the owner
   agrees it is ready for the public. 1.0.0 is the first public release.
 - `versionCode` goes up by 1 every release so updates install over the top. (1.0.0-rc1 to rc8, 2026-12-10/11,
-  were mislabelled development builds; their GitHub releases carry a note saying so.)
+  were mislabelled development builds; the ones published on GitHub, rc6 to rc8, carry a note saying so.)
 
 ## 2. Build and check a release
 ```
