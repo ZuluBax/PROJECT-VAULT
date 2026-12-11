@@ -16,32 +16,33 @@ data class ReportItem(val title: String, val level: Level, val detail: String) {
  */
 object SecurityReport {
     fun integrity(verdict: IntegrityVerdict?): ReportItem = when (verdict) {
-        null -> ReportItem("Phone security check", ReportItem.Level.ADVICE, "Still checking.")
+        null -> ReportItem("Phone security check", ReportItem.Level.ADVICE, "Checking…")
         is IntegrityVerdict.Trusted -> ReportItem(
             "Phone security check", ReportItem.Level.GOOD,
-            (if (verdict.selfSignedSystem) "Custom system with a locked bootloader" else "Locked bootloader and official, verified system") +
-                ", confirmed by the phone's security chip" + (if (verdict.strongBox) " (StrongBox)." else "."),
+            (if (verdict.selfSignedSystem) "Passed. This phone runs a custom system with a locked bootloader"
+            else "Passed. This phone runs official, verified software with a locked bootloader") +
+                ", confirmed by its security chip.",
         )
         is IntegrityVerdict.Untrusted -> ReportItem(
             "Phone security check", ReportItem.Level.WARNING,
-            "This phone failed the check (${verdict.reason.name.lowercase().replace('_', ' ')}). Release builds refuse to open here.",
+            "This phone failed the security check (${verdict.reason.name.lowercase().replace('_', ' ')}). Project Vault won't open on it.",
         )
     }
 
     fun internet(requestedPermissions: Collection<String>): ReportItem =
         if ("android.permission.INTERNET" in requestedPermissions) {
-            ReportItem("No internet access", ReportItem.Level.WARNING, "This copy of the app CAN use the internet. It's not a genuine Project Vault build.")
+            ReportItem("No internet access", ReportItem.Level.WARNING, "This copy of the app can access the internet, so it isn't a genuine Project Vault build. Uninstall it and install the official version.")
         } else {
-            ReportItem("No internet access", ReportItem.Level.GOOD, "The app has no internet permission, so it can't send anything anywhere. Checked just now from Android's own records.")
+            ReportItem("No internet access", ReportItem.Level.GOOD, "The app has no permission to use the internet, so it can't send your data anywhere. (Checked just now with Android.)")
         }
 
     fun androidBackup(allowBackupFlag: Boolean): ReportItem =
-        if (allowBackupFlag) ReportItem("Not in Android cloud backup", ReportItem.Level.WARNING, "Android could copy this app's data to the cloud. It's not a genuine Project Vault build.")
-        else ReportItem("Not in Android cloud backup", ReportItem.Level.GOOD, "Android never copies the vault to Google's cloud backup or to a new phone. Only your own encrypted backups leave the phone.")
+        if (allowBackupFlag) ReportItem("Excluded from Android cloud backup", ReportItem.Level.WARNING, "Android is allowed to copy this app's data to the cloud, so this isn't a genuine Project Vault build.")
+        else ReportItem("Excluded from Android cloud backup", ReportItem.Level.GOOD, "Android never copies the vault to Google's cloud backup or to a new phone. Only your own encrypted backups leave the phone.")
 
     fun screenshots(flagSecure: Boolean): ReportItem =
-        if (flagSecure) ReportItem("Screenshot protection", ReportItem.Level.GOOD, "Screenshots, screen recording and the recent-apps preview show a blank screen.")
-        else ReportItem("Screenshot protection", ReportItem.Level.WARNING, "Screen protection is off: codes could appear in screenshots.")
+        if (flagSecure) ReportItem("Screenshot protection", ReportItem.Level.GOOD, "Screenshots, screen recordings and the recent-apps preview show a blank screen.")
+        else ReportItem("Screenshot protection", ReportItem.Level.WARNING, "Screenshot protection is off, so your codes could appear in screenshots.")
 
     fun vault(kdf: KdfSummary?): ReportItem = when {
         kdf == null -> ReportItem("Vault encryption", ReportItem.Level.ADVICE, "Unlock to check.")
@@ -50,19 +51,19 @@ object SecurityReport {
     }
 
     fun biometric(enabled: Boolean, key: BiometricKeys.KeyDescription?): ReportItem = when {
-        !enabled -> ReportItem("Fingerprint / face unlock", ReportItem.Level.GOOD, "Off. Only your master password opens the vault.")
-        key == null -> ReportItem("Fingerprint / face unlock", ReportItem.Level.ADVICE, "On, but the key couldn't be inspected.")
-        key.strongBox == true -> ReportItem("Fingerprint / face unlock", ReportItem.Level.GOOD, "On. The key is in the separate StrongBox security chip and needs a strong biometric every time.")
-        key.inSecureHardware -> ReportItem("Fingerprint / face unlock", ReportItem.Level.GOOD, "On. The key is in secure hardware (TEE) and needs a strong biometric every time.")
-        else -> ReportItem("Fingerprint / face unlock", ReportItem.Level.ADVICE, "On, but this phone keeps the key in software only. It's safer to turn this off and use only your password.")
+        !enabled -> ReportItem("Fingerprint or face unlock", ReportItem.Level.GOOD, "Off. Only your master password opens the vault.")
+        key == null -> ReportItem("Fingerprint or face unlock", ReportItem.Level.ADVICE, "On. Project Vault couldn't check where the unlock key is stored.")
+        key.strongBox == true -> ReportItem("Fingerprint or face unlock", ReportItem.Level.GOOD, "On. The unlock key is kept in your phone's dedicated security chip and only works with your fingerprint or face.")
+        key.inSecureHardware -> ReportItem("Fingerprint or face unlock", ReportItem.Level.GOOD, "On. The unlock key is kept in your phone's secure hardware and only works with your fingerprint or face.")
+        else -> ReportItem("Fingerprint or face unlock", ReportItem.Level.ADVICE, "On, but this phone keeps the key in software only. It's safer to turn this off and use only your password.")
     }
 
     /** [vaultChangedAt] and [lastBackupAt] are epoch seconds; 0 = never. */
     fun backup(accountCount: Int, lastBackupAt: Long, vaultChangedAt: Long, now: Long): ReportItem = when {
-        accountCount == 0 -> ReportItem("Backup", ReportItem.Level.ADVICE, "No accounts yet. Back up once you've added some.")
-        lastBackupAt == 0L -> ReportItem("Backup", ReportItem.Level.WARNING, "No backup yet. If this phone is lost or blocked, your accounts are gone. Make one in Backup & restore.")
-        vaultChangedAt > lastBackupAt -> ReportItem("Backup", ReportItem.Level.ADVICE, "Your accounts changed after your last backup (${daysAgo(lastBackupAt, now)}). Make a fresh one.")
-        else -> ReportItem("Backup", ReportItem.Level.GOOD, "Your last backup (${daysAgo(lastBackupAt, now)}) includes every change.")
+        accountCount == 0 -> ReportItem("Backup", ReportItem.Level.ADVICE, "No accounts yet. Make a backup once you've added some.")
+        lastBackupAt == 0L -> ReportItem("Backup", ReportItem.Level.WARNING, "No backup yet. If this phone is lost, broken or blocked, you'll lose your accounts. Make one in Backup & restore.")
+        vaultChangedAt > lastBackupAt -> ReportItem("Backup", ReportItem.Level.ADVICE, "Your accounts have changed since your last backup (${daysAgo(lastBackupAt, now)}). Make a new backup.")
+        else -> ReportItem("Backup", ReportItem.Level.GOOD, "Your last backup (${daysAgo(lastBackupAt, now)}) includes all your accounts.")
     }
 
     fun autoLock(timeout: LockTimeout): ReportItem =

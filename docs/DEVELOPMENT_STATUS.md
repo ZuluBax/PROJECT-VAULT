@@ -2,6 +2,15 @@
 
 ## Where we left off (2026-12-11)
 
+**Released as 1.0.0-rc8 (GitHub pre-release v1.0.0-rc8, 2026-12-11).** The trial user confirmed rc7's
+"Save backup to this phone" works on the OnePlus (file found in Downloads). rc8 fixes their further reports:
+the wrong-password wait vanished after reopening the app (UI only: attempts were already refused unchecked),
+"This will replace your current 0 accounts" on restore into an empty vault, the misleading "(cloud, SD card)"
+picker label, auto-lock appearing in both Settings and Security, plus an 86-item wording review (owner-approved,
+`plain-english-copy` skill). Tests: build, lint, JVM unit tests and 46/46 on-device tests (API 37 emulator).
+**Next: the trial user installs rc8 and retests; owner's Pixel updated to rc8 over the top.**
+
+### rc7 (2026-12-11)
 **Released as 1.0.0-rc7 (GitHub pre-release v1.0.0-rc7, 2026-12-11).** **Owner's Pixel updated rc6 → rc7 over the top (2026-12-11): all accounts kept, and "Save backup to this phone" saved to Downloads (owner confirmed). Waiting on the trial user's OnePlus result.** A trial user on a OnePlus 15 / ColorOS 17
 reported that creating a backup "did nothing" — no file, no message. Root cause: the vault could lock while
 the system file picker was open (ColorOS screen-off + the 120 s grace running out), and `createBackup` then

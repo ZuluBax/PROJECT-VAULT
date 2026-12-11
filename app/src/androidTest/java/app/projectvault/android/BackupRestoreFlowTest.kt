@@ -89,7 +89,7 @@ class BackupRestoreFlowTest {
         rule.waitForText("This will replace your current 1 account.", 30_000)
         rule.onNodeWithText("• Backup Me Co").assertExists()
         rule.onNodeWithTag("confirm-restore").performScrollTo().performClick()
-        rule.waitForText("Restored. Your accounts are back.")
+        rule.waitForText("Restore complete. Your accounts are back.")
         assertEquals(listOf("Backup Me Co", "Second Co"), state.container.vault.accounts.value.map { it.issuer })
     }
 
@@ -108,7 +108,7 @@ class BackupRestoreFlowTest {
         rule.onNodeWithText("Replace my accounts").assertDoesNotExist()
         rule.onNodeWithText("Restore accounts").assertExists()
         rule.onNodeWithTag("confirm-restore").performScrollTo().performClick()
-        rule.waitForText("Restored. Your accounts are back.")
+        rule.waitForText("Restore complete. Your accounts are back.")
         assertEquals(listOf("Backup Me Co", "Second Co"), state.container.vault.accounts.value.map { it.issuer })
     }
 
@@ -119,7 +119,7 @@ class BackupRestoreFlowTest {
         rule.waitForTag("restore-password")
         rule.onNodeWithTag("restore-password").performScrollTo().performTextInput("not the backup password")
         rule.onNodeWithTag("check-backup").performScrollTo().performClick()
-        rule.waitForText("Incorrect backup password, or the file was changed.", 30_000)
+        rule.waitForText("The backup password is incorrect, or the file has been changed.", 30_000)
         assertEquals(listOf("Backup Me Co", "Second Co"), state.container.vault.accounts.value.map { it.issuer })
     }
 
@@ -128,7 +128,7 @@ class BackupRestoreFlowTest {
         rule.onNodeWithTag("backup-password").performTextInput(TEST_PASSWORD)
         rule.onNodeWithTag("backup-confirm").performTextInput(TEST_PASSWORD)
         rule.onNodeWithTag("create-backup").performClick()
-        rule.waitForText("Use a different password from your master password.", 30_000)
+        rule.waitForText("Your backup password must be different from your master password.", 30_000)
     }
 
     @Test fun nonBackupFileRejected() {

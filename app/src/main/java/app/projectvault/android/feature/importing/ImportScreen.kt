@@ -94,13 +94,13 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
     }
 
     fun failureText(kind: ImportFailure.Kind) = when (kind) {
-        ImportFailure.Kind.NOT_RECOGNISED -> "That isn't an Aegis or 2FAS export file (or a Google Authenticator export code)."
+        ImportFailure.Kind.NOT_RECOGNISED -> "This isn't an Aegis or 2FAS export file, or a Google Authenticator export code."
         ImportFailure.Kind.NEEDS_PASSWORD -> "This export is password-protected. Enter the password you set in the other app."
         ImportFailure.Kind.WRONG_PASSWORD -> "Incorrect password for this export, or the file was changed."
         ImportFailure.Kind.DAMAGED -> "This export is damaged or incomplete."
-        ImportFailure.Kind.TOO_LARGE -> "This export is too large to be genuine (over ${Importer.MAX_ENTRIES} accounts or ${Importer.MAX_FILE_SIZE / (1024 * 1024)} MB)."
-        ImportFailure.Kind.UNSUPPORTED_VERSION -> "This export was made by a version of that app that Project Vault doesn't understand yet."
-        ImportFailure.Kind.NOT_ENOUGH_MEMORY -> "Your phone ran short of memory. Close other apps and try again."
+        ImportFailure.Kind.TOO_LARGE -> "This export is too large to import (more than ${Importer.MAX_ENTRIES} accounts or ${Importer.MAX_FILE_SIZE / (1024 * 1024)} MB)."
+        ImportFailure.Kind.UNSUPPORTED_VERSION -> "This export was made by a version of that app that Project Vault doesn't support yet."
+        ImportFailure.Kind.NOT_ENOUGH_MEMORY -> "Your phone is low on memory. Close some other apps and try again."
     }
 
     fun readFile(password: CharSequence?) {
@@ -127,7 +127,7 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
             val bytes = withContext(Dispatchers.IO) {
                 runCatching { context.contentResolver.openInputStream(uri)!!.use { readCapped(it, Importer.MAX_FILE_SIZE + 1) } }.getOrNull()
             }
-            if (bytes == null) { message = "Couldn't read that file."; return@launch }
+            if (bytes == null) { message = "That file couldn't be read. Please try again."; return@launch }
             fileBytes = bytes
             fileUri = uri
             if (Importer.isEncryptedFile(bytes)) { mode = Mode.FILE_PASSWORD; message = null } else readFile(null)
@@ -170,7 +170,7 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
                                 try {
                                     val r = Importer.readGoogleMigration(text)
                                     val batch = r.batch!!
-                                    if (googleBatchId != null && googleBatchId != batch.id) { message = "That code is from a different export. Scan the codes from one export."; r.wipe(); return@CameraScanner }
+                                    if (googleBatchId != null && googleBatchId != batch.id) { message = "That code belongs to a different export. Scan only the codes from one export."; r.wipe(); return@CameraScanner }
                                     googleBatchId = batch.id
                                     googleBatchSize = batch.size
                                     googleBatches.put(batch.index, r)?.wipe()
@@ -196,14 +196,14 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
                 }
                 Mode.PREVIEW -> {
                     val p = plan!!
-                    Text("From ${p.source}", style = MaterialTheme.typography.titleMedium)
+                    Text("Importing from ${p.source}", style = MaterialTheme.typography.titleMedium)
                     if (p.toAdd.isEmpty()) Text("Nothing new to import.") else {
                         Text("Ready to import ${p.toAdd.size} account${if (p.toAdd.size == 1) "" else "s"}:")
                         p.toAdd.take(100).forEach { Text("• ${it.issuer.ifEmpty { it.accountName }}${if (it.issuer.isNotEmpty() && it.accountName.isNotEmpty()) " – ${it.accountName}" else ""}") }
                     }
                     if (p.duplicates.isNotEmpty()) Text("Skipped because they're already in Project Vault: ${p.duplicates.size}")
                     if (p.skipped.isNotEmpty()) {
-                        Text("Can't import ${p.skipped.size}:", style = MaterialTheme.typography.titleSmall)
+                        Text("These can't be imported (${p.skipped.size}):", style = MaterialTheme.typography.titleSmall)
                         p.skipped.take(50).forEach { Text("• ${it.label}: ${it.reason.userMessage}", style = MaterialTheme.typography.bodySmall) }
                     }
                     if (p.toAdd.isNotEmpty()) {
@@ -220,14 +220,14 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
                 }
                 Mode.DONE -> {
                     Text("Imported $imported account${if (imported == 1) "" else "s"}.", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("import-done"))
-                    Text("Before removing anything from the other app, open a few accounts here and check the codes match.")
+                    Text("Before you remove anything from the other app, open a few accounts here and check that the codes match.")
                     val uri = plan?.fileUri
                     if (uri != null) {
                         Text("The export file may contain your secrets without encryption. Delete it once you've checked everything works.")
                         OutlinedButton(onClick = {
                             scope.launch {
                                 val deleted = withContext(Dispatchers.IO) { runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }.getOrDefault(false) }
-                                message = if (deleted) "Export file deleted." else "Couldn't delete it from here. Delete it in your Files app."
+                                message = if (deleted) "Export file deleted." else "The file couldn't be deleted from here. Please delete it using your Files app."
                             }
                         }) { Text("Delete the export file") }
                     }

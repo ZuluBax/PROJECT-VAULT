@@ -79,7 +79,7 @@ class BiometricRecoveryTest {
         )
         assertNull("dead slot removed", manager.biometricSlot())
         assertTrue(state.container.vault.notice.value!!.contains("Fingerprint unlock was turned off"))
-        rule.waitForText("Fingerprint unlock was turned off because your phone's fingerprints or screen lock changed. You can turn it on again in Security.")
+        rule.waitForText("Fingerprint unlock was turned off because your phone's fingerprints or screen lock changed. You can turn it on again on the Security screen.")
         // The password slot is byte-for-byte unchanged (slot count byte aside).
         val after = File(state.container.vaultDirectory, "vault.pv").readBytes()
         assertEquals(1, after[22].toInt())

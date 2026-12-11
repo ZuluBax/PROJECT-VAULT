@@ -457,7 +457,7 @@ class VaultController(
         if (s.hasBiometric && (biometricWasReset || !keys.hasKey())) {
             s.disableBiometric()
             keys.deleteKey()
-            _notice.value = "Fingerprint unlock was turned off because your phone's fingerprints or screen lock changed. You can turn it on again in Security."
+            _notice.value = "Fingerprint unlock was turned off because your phone's fingerprints or screen lock changed. You can turn it on again on the Security screen."
         }
         biometricWasReset = false
     }

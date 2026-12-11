@@ -77,7 +77,7 @@ fun QrScannerScreen(repository: AccountRepository, onSaved: () -> Unit, onManual
                     Text("Project Vault needs the camera to read the QR code. Images are processed on your phone and never saved or sent anywhere.")
                     if (permissionDenied) {
                         Text(
-                            "Camera access was refused. You can allow it in your phone's Settings, or enter the setup key manually instead.",
+                            "Camera access is turned off. You can allow it in your phone's Settings, or enter the setup key manually.",
                             color = MaterialTheme.colorScheme.error,
                         )
                     }

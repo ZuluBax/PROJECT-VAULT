@@ -61,7 +61,7 @@ class ImportFlowTest {
         rule.waitForText("Accounts")
         importOnce()
         rule.waitForText("Ready to import 3 accounts:")
-        rule.onNodeWithText("Can't import 3:").assertExists() // HOTP, Steam, 7 digits
+        rule.onNodeWithText("These can't be imported (3):").assertExists() // HOTP, Steam, 7 digits
         rule.onNodeWithTag("confirm-import").performScrollTo().performClick()
         rule.waitForText("Imported 3 accounts.")
         assertEquals(listOf("Example Bank", "Café 銀行", "Third Co"), state.container.vault.accounts.value.map { it.issuer })
@@ -88,7 +88,7 @@ class SecurityReportUiTest {
         rule.onNodeWithTag("open-report").performClick()
         rule.waitForTag("report-summary")
         assertTrue("internet", line("Good", "No internet access"))
-        assertTrue("android backup", line("Good", "Not in Android cloud backup"))
+        assertTrue("android backup", line("Good", "Excluded from Android cloud backup"))
         assertTrue("screenshots", line("Good", "Screenshot protection"))
         assertTrue("vault", line("Good", "Vault encryption"))
         assertTrue("no backup yet", line("Warning", "Backup"))

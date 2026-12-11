@@ -74,22 +74,22 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
             HorizontalDivider()
 
             // ---- Biometric unlock
-            Text("Fingerprint / face unlock", style = MaterialTheme.typography.titleMedium)
+            Text("Fingerprint or face unlock", style = MaterialTheme.typography.titleMedium)
             when {
                 !strongBiometricsAvailable(context) && !biometricOn ->
-                    Text("Not available: set up a fingerprint (or Class 3 face unlock) in your phone's settings first.")
+                    Text("Not available. First add a fingerprint in your phone's Settings. (Face unlock works only on phones with secure face recognition.)")
                 biometricOn -> {
                     val key = controller.biometricKeyDescription()
                     // Spec §11: don't assume every phone has secure key hardware. Say what this one has.
                     val where = when {
-                        key == null -> "On, but the key couldn't be inspected."
-                        key.strongBox == true -> "On. The key is in your phone's separate StrongBox security chip and needs your fingerprint every time."
-                        key.inSecureHardware -> "On. The key is in your phone's secure hardware (TEE) and needs your fingerprint every time."
-                        else -> "On, but this phone keeps the key in software only (it has no secure key hardware). That's weaker than on most phones; your master password protection is unaffected."
+                        key == null -> "On. Project Vault couldn't check where the unlock key is stored."
+                        key.strongBox == true -> "On. The unlock key is kept in your phone's dedicated security chip and only works with your fingerprint or face."
+                        key.inSecureHardware -> "On. The unlock key is kept in your phone's secure hardware and only works with your fingerprint or face."
+                        else -> "On, but this phone has no secure hardware for the key, so it's stored in software. This is less secure than on most phones. Your master password is still fully protected."
                     }
                     Text(where)
                     OutlinedButton(onClick = {
-                        scope.launch { controller.disableBiometric(); biometricOn = false; bioMessage = "Fingerprint unlock turned off." }
+                        scope.launch { controller.disableBiometric(); biometricOn = false; bioMessage = "Fingerprint unlock is now off." }
                     }) { Text("Turn off") }
                 }
                 askPasswordForBio -> {
@@ -103,14 +103,14 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
                             working = false
                             if (outcome != AuthOutcome.Success) { bioMessage = outcome.message(); return@launch }
                             val cipher = controller.startBiometricEnrolment()
-                            if (cipher == null) { bioMessage = "Couldn't set up biometric unlock on this phone."; return@launch }
+                            if (cipher == null) { bioMessage = "Fingerprint unlock couldn't be set up on this phone."; return@launch }
                             showBiometricPrompt(
-                                context.findFragmentActivity(), "Turn on biometric unlock", "Confirm it's you", cipher,
+                                context.findFragmentActivity(), "Turn on fingerprint unlock", "Confirm it's you", cipher,
                                 onSuccess = { authorised ->
                                     scope.launch {
                                         biometricOn = controller.finishBiometricEnrolment(authorised)
                                         askPasswordForBio = false
-                                        bioMessage = if (biometricOn) "Fingerprint unlock is on." else "Couldn't turn on biometric unlock."
+                                        bioMessage = if (biometricOn) "Fingerprint unlock is on." else "Fingerprint unlock couldn't be turned on. Please try again."
                                     }
                                 },
                                 onError = { msg -> bioMessage = msg ?: "Cancelled." },
@@ -129,7 +129,7 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
             PasswordField(current, "Current password", "current-password")
             PasswordField(newPw, "New password", "change-new-password")
             PasswordStrengthMeter(newPw.text)
-            PasswordField(confirm, "Type the new password again", "change-confirm-password")
+            PasswordField(confirm, "Confirm new password", "change-confirm-password")
             pwMessage?.let { Text(it) }
             Button(enabled = !working, onClick = {
                 if (newPw.text.toString() != confirm.text.toString()) { pwMessage = "The new passwords don't match."; return@Button }
@@ -139,7 +139,7 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
                     working = false
                     if (outcome == AuthOutcome.Success) {
                         current.clearText(); newPw.clearText(); confirm.clearText()
-                        pwMessage = "Master password changed. Your accounts were kept."
+                        pwMessage = "Your master password has been changed. All your accounts are still here."
                     } else {
                         pwMessage = outcome.message()
                     }
@@ -148,7 +148,7 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
             HorizontalDivider()
 
             // ---- Auto-lock
-            Text("Lock automatically when you leave the app", style = MaterialTheme.typography.titleMedium)
+            Text("Auto-lock", style = MaterialTheme.typography.titleMedium)
             LockTimeout.entries.forEach { option ->
                 Row(
                     Modifier.selectable(selected = timeout == option, role = Role.RadioButton, onClick = {
@@ -172,8 +172,8 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
                 ) { RadioButton(selected = kdf == option, onClick = null); Text(option.label) }
             }
             Text(
-                "Maximum makes unlocking a little slower, but makes your password much harder to crack. New or changed passwords use it. " +
-                    "To upgrade your current vault now, change your master password above (you can keep the same password).",
+                "Maximum takes a little longer to unlock but makes your password much harder to crack. It applies the next time you set a master password. " +
+                    "To apply it now, use Change master password above. You can enter your current password as the new one.",
                 style = MaterialTheme.typography.bodySmall,
             )
             HorizontalDivider()
@@ -199,7 +199,7 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
             HorizontalDivider()
             Button(onClick = controller::lock) { Text("Lock now") }
             Text(
-                "There is no password recovery and no back door. If you forget your master password, only a backup (with its own password) can bring your accounts back.",
+                "Your master password can't be recovered or reset. If you forget it, the only way to get your accounts back is from a backup, using that backup's password.",
                 style = MaterialTheme.typography.bodySmall,
             )
             TextButton(onClick = onBack) { Text("Back") }

@@ -2,7 +2,7 @@ package app.projectvault.android.totp
 
 /** Reasons new-account data is rejected. Messages are shown to the user and never contain the secret. */
 enum class ProvisioningError(val userMessage: String) {
-    NOT_OTPAUTH("This isn't a 2FA setup code."),
+    NOT_OTPAUTH("This isn't a two-factor authentication setup code."),
     HOTP_NOT_SUPPORTED("Counter-based (HOTP) codes aren't supported. Only time-based (TOTP) codes are."),
     MIGRATION_NOT_SUPPORTED("This is an export code from another authenticator app. To bring all its accounts in, use Add account → Import from another app."),
     MALFORMED("This setup code is damaged or badly formatted."),
@@ -10,7 +10,7 @@ enum class ProvisioningError(val userMessage: String) {
     DUPLICATE_PARAMETER("This setup code contains conflicting settings."),
     SECRET_MISSING("Enter the secret key."),
     SECRET_INVALID_CHARACTERS("The secret key can only contain the letters A to Z and the numbers 2 to 7."),
-    SECRET_INCOMPLETE("The secret key looks incomplete. Check you copied all of it."),
+    SECRET_INCOMPLETE("The secret key looks incomplete. Check that you copied all of it."),
     SECRET_TOO_SHORT("The secret key is too short to be secure."),
     SECRET_TOO_LONG("The secret key is too long."),
     NAME_MISSING("Enter a service name or an account name."),

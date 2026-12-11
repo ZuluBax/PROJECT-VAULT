@@ -21,7 +21,7 @@ Owner's Pixel 8 Pro: connect over **Wi-Fi debugging** (Wireless debugging, found
 changes). Pick it with `adb devices | awk '$2=="device" && $1!~/^emulator/'`, never `adb -d` (USB only).
 **Never `adb -e`** for the emulator: `-e` means "any network device" and also matches the Pixel on Wi-Fi.
 Target emulators by name (`-s emulator-5554`); the scripts refuse to run without one.
-The Pixel holds the owner's REAL release install (1.0.0-rc7 since 2026-12-11, real vault): NEVER run `:app:connectedDebugAndroidTest`,
+The Pixel holds the owner's REAL release install (1.0.0-rc8 since 2026-12-11, real vault): NEVER run `:app:connectedDebugAndroidTest`,
 `pm clear`, uninstall or debug installs there without asking. App UI tests run on emulators. `:core:keystore`
 tests are safe on the Pixel (separate package and key alias).
 

@@ -23,7 +23,7 @@ import app.projectvault.android.totp.ProvisioningData
 fun AccountPreviewCard(data: ProvisioningData, onSave: () -> Unit, onCancel: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Check before saving", style = MaterialTheme.typography.titleMedium)
+            Text("Check the details before saving", style = MaterialTheme.typography.titleMedium)
             PreviewLine("Service", data.issuer.ifEmpty { "(none)" })
             PreviewLine("Account", data.accountName.ifEmpty { "(none)" })
             PreviewLine("Code length", "${data.parameters.digits} digits")

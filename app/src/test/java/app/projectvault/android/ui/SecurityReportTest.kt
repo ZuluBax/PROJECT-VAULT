@@ -13,7 +13,9 @@ import org.junit.Test
 class SecurityReportTest {
     @Test fun integrity() {
         assertEquals(Level.GOOD, SecurityReport.integrity(IntegrityVerdict.Trusted(false, true)).level)
-        assertTrue(SecurityReport.integrity(IntegrityVerdict.Trusted(false, true)).detail.contains("StrongBox"))
+        assertEquals("Passed. This phone runs official, verified software with a locked bootloader, confirmed by its security chip.",
+            SecurityReport.integrity(IntegrityVerdict.Trusted(false, true)).detail)
+        assertTrue(SecurityReport.integrity(IntegrityVerdict.Trusted(true, false)).detail.startsWith("Passed. This phone runs a custom system"))
         assertEquals(Level.WARNING, SecurityReport.integrity(IntegrityVerdict.Untrusted(IntegrityVerdict.Reason.BOOTLOADER_UNLOCKED)).level)
         assertEquals(Level.ADVICE, SecurityReport.integrity(null).level)
     }
@@ -42,7 +44,7 @@ class SecurityReportTest {
         assertEquals(Level.GOOD, SecurityReport.biometric(false, null).level)
         val strongBox = BiometricKeys.KeyDescription(true, true, true, true, true, true)
         val software = BiometricKeys.KeyDescription(true, true, true, true, false, false)
-        assertTrue(SecurityReport.biometric(true, strongBox).detail.contains("StrongBox"))
+        assertTrue(SecurityReport.biometric(true, strongBox).detail.contains("dedicated security chip"))
         assertEquals(Level.ADVICE, SecurityReport.biometric(true, software).level)
     }
 

@@ -42,7 +42,7 @@ class ManualEntryFlowTest {
         rule.onNodeWithTag("check").performClick()
 
         // Preview appears before saving, and does not show the secret.
-        rule.onNodeWithText("Check before saving").assertIsDisplayed()
+        rule.onNodeWithText("Check the details before saving").assertIsDisplayed()
         rule.onNodeWithText("Flow Test Co").assertIsDisplayed()
         assertTrue(rule.onAllNodes(hasText(secret, substring = true)).fetchSemanticsNodes().isEmpty())
         rule.onNodeWithText("Save account").performClick()
@@ -77,6 +77,6 @@ class ManualEntryFlowTest {
         rule.onNodeWithTag("secret").performTextInput("JBSWY3DPEHPK3PX1")
         rule.onNodeWithTag("check").performClick()
         rule.onNodeWithText("The secret key can only contain the letters A to Z and the numbers 2 to 7.").assertIsDisplayed()
-        assertTrue(rule.onAllNodes(hasText("Check before saving")).fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodes(hasText("Check the details before saving")).fetchSemanticsNodes().isEmpty())
     }
 }

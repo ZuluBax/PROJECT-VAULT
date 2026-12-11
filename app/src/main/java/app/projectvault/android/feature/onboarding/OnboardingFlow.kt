@@ -67,8 +67,8 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     Text("Project Vault keeps your two-factor codes on this phone only, encrypted with a master password you choose.")
                     Text("• No account, no cloud, no ads, no tracking. The app has no internet access at all.")
                     Text("• Your codes are hidden until you choose to show one.")
-                    Text("• Only you can unlock it: there is no back door, not even for the developer.")
-                    Text("Moving from another phone? Set up a new master password here, then restore your backup from Security → Backup & restore.", style = MaterialTheme.typography.bodySmall)
+                    Text("• Only you can unlock it. There's no back door, not even for the developer.")
+                    Text("Moving from another phone? Create a new master password here, then restore your backup from Security → Backup & restore.", style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { step = Step.PASSWORD }) { Text("Continue") }
                 }
                 Step.PASSWORD -> {
@@ -76,7 +76,7 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     Text("At least ${PasswordPolicy.MIN_LENGTH} characters. A short sentence or a few random words are strong and easier to remember than symbols.")
                     PasswordField(password, "Master password", "new-password")
                     PasswordStrengthMeter(password.text)
-                    PasswordField(confirm, "Type it again", "confirm-password")
+                    PasswordField(confirm, "Confirm password", "confirm-password")
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Button(onClick = {
                         val p = password.text.toString()
@@ -91,15 +91,15 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                 }
                 Step.WARNING -> {
                     Text("Before you start", style = MaterialTheme.typography.headlineMedium)
-                    Text("If you forget your master password, nobody can open your vault: not you, not the developer. That's what keeps it safe.")
-                    Text("Protect yourself: once you've added accounts, make an encrypted backup (Security → Backup & restore) and keep your websites' recovery codes somewhere safe.")
+                    Text("If you forget your master password, nobody can open your vault, not even you or the developer. That's what keeps it safe.")
+                    Text("Protect yourself: once you've added accounts, make an encrypted backup (Security → Backup & restore), and keep your websites' recovery codes somewhere safe.")
                     // The whole row (box and label) toggles, as on most forms: a bigger target, one spoken control.
                     Row(
                         Modifier.fillMaxWidth().toggleable(value = understood, role = Role.Checkbox, onValueChange = { understood = it }).testTag("understood"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = understood, onCheckedChange = null)
-                        Text("I understand my password can't be recovered.")
+                        Text("I understand that my master password can't be recovered.")
                     }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     if (working) {
@@ -132,10 +132,10 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Button(onClick = {
                         val cipher = controller.startBiometricEnrolment()
-                        if (cipher == null) { error = "Couldn't set up biometric unlock on this phone."; return@Button }
+                        if (cipher == null) { error = "Fingerprint unlock couldn't be set up on this phone."; return@Button }
                         showBiometricPrompt(
-                            context.findFragmentActivity(), "Turn on biometric unlock", "Confirm it's you", cipher,
-                            onSuccess = { authorised -> scope.launch { if (controller.finishBiometricEnrolment(authorised)) onFinished() else error = "Couldn't turn on biometric unlock." } },
+                            context.findFragmentActivity(), "Turn on fingerprint unlock", "Confirm it's you", cipher,
+                            onSuccess = { authorised -> scope.launch { if (controller.finishBiometricEnrolment(authorised)) onFinished() else error = "Fingerprint unlock couldn't be turned on. Please try again." } },
                             onError = { msg -> if (msg != null) error = msg },
                         )
                     }) { Text("Turn on") }

@@ -48,19 +48,19 @@ fun ManualEntryScreen(viewModel: ManualEntryViewModel, onSaved: () -> Unit, onBa
             val errors = viewModel.errors
             OutlinedTextField(
                 value = viewModel.issuer, onValueChange = { viewModel.issuer = it },
-                label = { Text("Service (e.g. Example Co)") }, singleLine = true,
+                label = { Text("Service (for example, Example Co)") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("issuer"),
             )
             OutlinedTextField(
                 value = viewModel.accountName, onValueChange = { viewModel.accountName = it },
-                label = { Text("Account (e.g. your email)") }, singleLine = true,
+                label = { Text("Account (for example, your email)") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("account"),
             )
             NameErrors(errors)
             SecretField(viewModel.secret)
             ErrorText(errors.filter { it.name.startsWith("SECRET_") })
 
-            Text("Advanced (leave as is unless the website says otherwise)", style = MaterialTheme.typography.titleSmall)
+            Text("Advanced settings (only change these if the website tells you to)", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OtpAlgorithm.entries.forEach { alg ->
                     FilterChip(selected = viewModel.algorithm == alg, onClick = { viewModel.algorithm = alg }, label = { Text(alg.uriName) })

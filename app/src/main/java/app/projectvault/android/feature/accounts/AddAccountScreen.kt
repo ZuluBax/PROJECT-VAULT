@@ -20,7 +20,7 @@ fun AddAccountScreen(onScanQr: () -> Unit, onManualEntry: () -> Unit, onImport: 
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Add account", style = MaterialTheme.typography.headlineMedium)
-            Text("Most websites show a QR code when you turn on two-factor authentication. If you can't scan it, look for \"enter a setup key\" and type that in instead.")
+            Text("Most websites show a QR code when you turn on two-factor authentication. If you can't scan it, look for an option such as \"Enter a setup key\" and type the key in here.")
             Button(onClick = onScanQr, modifier = Modifier.fillMaxWidth()) { Text("Scan QR code") }
             OutlinedButton(onClick = onManualEntry, modifier = Modifier.fillMaxWidth()) { Text("Enter setup key manually") }
             OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text("Import from another app") }

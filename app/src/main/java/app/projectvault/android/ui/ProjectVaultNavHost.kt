@@ -50,7 +50,7 @@ fun ProjectVaultNavHost(container: AppContainer) {
                 onCopy = { code ->
                     val seconds = container.preferences.clipboardClearSeconds
                     container.clipboard.copy(code, seconds)
-                    "The clipboard clears in $seconds seconds."
+                    "It will be cleared from the clipboard in $seconds seconds."
                 },
                 onAddAccount = { nav.navigate(Destination.AddAccount) },
                 onManage = { id -> nav.navigate(Destination.AccountDetail(id)) },

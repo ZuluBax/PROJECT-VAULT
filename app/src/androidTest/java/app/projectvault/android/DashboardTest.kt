@@ -88,7 +88,7 @@ class DashboardTest {
         rule.waitForText("Alpha Bank")
         rule.onAllNodesWithText("Show code")[0].performClick()
         rule.onNodeWithText("Copy").performClick()
-        rule.waitForText("Code copied. The clipboard clears in 15 seconds.")
+        rule.waitForText("Code copied. It will be cleared from the clipboard in 15 seconds.")
         val clipboard = InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(ClipboardManager::class.java)
         var copied: String? = null
         var sensitive = false
@@ -144,7 +144,7 @@ class AccountManagementUiTest {
         rule.waitForText("First Co")
         rule.onAllNodesWithText("Manage")[0].performClick()
         rule.onNodeWithTag("delete-account").performClick()
-        rule.onNodeWithText("Keep it").performClick()
+        rule.onNodeWithText("Keep account").performClick()
         assertEquals(listOf("First Co", "Second Co"), issuers())
         rule.onNodeWithTag("delete-account").performClick()
         rule.onNodeWithTag("confirm-delete").performClick()

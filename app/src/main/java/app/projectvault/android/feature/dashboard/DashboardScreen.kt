@@ -112,13 +112,13 @@ fun DashboardScreen(
                 // Spec §7.3: there is no recovery without a backup, so nudge until one exists.
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("No backup yet. If you lose this phone, these accounts are gone.", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text("No backup yet. If you lose this phone, you'll lose these accounts too.", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = onBackupRestore) { Text("Back up") }
                     }
                 }
             }
             if (accounts.isEmpty()) {
-                Text("No accounts yet. Add one by scanning its QR code or typing its setup key.", style = MaterialTheme.typography.bodyMedium)
+                Text("No accounts yet. Tap Add account to scan a QR code or enter a setup key.", style = MaterialTheme.typography.bodyMedium)
             } else {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it.take(100) },
@@ -197,7 +197,7 @@ private fun RevealedCode(account: Account, now: Long, secondsVisibleLeft: Long, 
     val counter = Totp.counterAt(now.coerceAtLeast(0), period)
     val code = remember(account.id, counter) { runCatching { cache.codeAt(account.totp, now) }.getOrNull() }
     if (code == null) {
-        Text("Can't make a code: check your phone's date and time.", color = MaterialTheme.colorScheme.error)
+        Text("Can't show a code. Check that your phone's date and time are correct.", color = MaterialTheme.colorScheme.error)
         return
     }
     val remaining = Totp.secondsRemaining(now, period)

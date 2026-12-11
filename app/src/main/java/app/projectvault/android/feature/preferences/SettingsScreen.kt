@@ -49,11 +49,11 @@ fun SettingsScreen(preferences: AppPreferences, onBack: () -> Unit) {
             Text("Settings", style = MaterialTheme.typography.headlineMedium)
             Section("Appearance")
             Choices(ThemeMode.entries, theme, { it.label }) { preferences.setThemeMode(it) }
-            Section("Show a code for")
+            Section("Show codes for")
             Choices(REVEAL_SECONDS_OPTIONS, reveal, { "$it seconds" }) { reveal = it; preferences.revealSeconds = it }
             Section("Clear copied codes from the clipboard after")
             Choices(CLIPBOARD_SECONDS_OPTIONS, clipboard, { "$it seconds" }) { clipboard = it; preferences.clipboardClearSeconds = it }
-            Text("Auto-lock is in the Security centre, with your other security settings.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp))
+            Text("Auto-lock is on the Security screen, with your other security settings.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp))
             HorizontalDivider()
             Section("About")
             Text("Project Vault $version")

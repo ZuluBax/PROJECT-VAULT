@@ -99,13 +99,13 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                         "Backup saved and checked. It's in ${locationName(uri)}, called \"${displayName(context, uri)}\". " +
                             BACKUP_SAFETY_TIP
                     } else {
-                        "Couldn't save or check the backup file. Try another location."
+                        "The backup couldn't be saved or checked. Please try another location."
                     }
                 }
-                BackupOutcome.SameAsMaster -> "Use a different password from your master password."
+                BackupOutcome.SameAsMaster -> "Your backup password must be different from your master password."
                 is BackupOutcome.Weak -> outcome.reasons.firstOrNull() ?: "Choose a stronger backup password."
                 is BackupOutcome.Rejected -> if (outcome.reason == PasswordPolicyException.Reason.TOO_SHORT) "Use at least ${PasswordPolicy.MIN_LENGTH} characters." else "That password is too long."
-                BackupOutcome.OutOfMemory -> "Your phone ran short of memory. Close other apps and try again."
+                BackupOutcome.OutOfMemory -> "Your phone is low on memory. Close some other apps and try again."
                 BackupOutcome.Locked -> "Your vault locked while the file picker was open, so the backup wasn't made. " +
                     "Try again with \"Save backup to this phone\". It's quicker and doesn't leave the app."
                 BackupOutcome.Empty -> EMPTY_VAULT_MESSAGE
@@ -131,7 +131,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                 restoreBytes = null
             } else {
                 restoreBytes = bytes
-                restoreMessage = "Backup file found. Enter its backup password."
+                restoreMessage = "Backup file found. Enter the password for this backup."
             }
         }
     }
@@ -168,11 +168,11 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
             Text("Choose a backup password that's different from your master password. Without it, nobody can open the backup, not even you.")
             PasswordField(backupPw, "Backup password", "backup-password")
             PasswordStrengthMeter(backupPw.text)
-            PasswordField(backupConfirm, "Type it again", "backup-confirm")
+            PasswordField(backupConfirm, "Confirm password", "backup-confirm")
             exportMessage?.let { Text(it, modifier = Modifier.testTag("export-message")) }
             if (working) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(); Text("Encrypting and checking…")
+                    CircularProgressIndicator(); Text("Encrypting and checking your backup…")
                 }
             } else {
                 // Primary path: save straight into this phone's Downloads with no file picker. This never
@@ -191,7 +191,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                                 throw e // the screen is gone; don't break structured cancellation
                             } catch (e: Exception) {
                                 // Must never end silently (the original ColorOS bug): always say something.
-                                exportMessage = "Couldn't save the backup. Try \"Choose where to save\" below."
+                                exportMessage = "The backup couldn't be saved. Please try \"Choose where to save…\" below."
                             } finally {
                                 working = false
                             }
@@ -222,7 +222,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
             when {
                 s != null -> {
                     val created = DateFormat.getDateTimeInstance().format(Date(s.createdAtEpochSeconds * 1000))
-                    Text("Backup from $created with ${s.names.size} account${if (s.names.size == 1) "" else "s"}:", style = MaterialTheme.typography.titleSmall)
+                    Text("Backup from $created, containing ${s.names.size} account${if (s.names.size == 1) "" else "s"}:", style = MaterialTheme.typography.titleSmall)
                     s.names.take(50).forEach { Text("• $it") }
                     if (s.names.size > 50) Text("…and ${s.names.size - 50} more")
                     // Only warn when something would actually be overwritten (an empty vault loses nothing).
@@ -239,7 +239,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                                 scope.launch {
                                     val ok = controller.confirmRestore()
                                     summary = null; restoreBytes = null
-                                    restoreMessage = if (ok) "Restored. Your accounts are back." else "Restore failed. Nothing was changed."
+                                    restoreMessage = if (ok) "Restore complete. Your accounts are back." else "Restore failed. Nothing was changed."
                                 }
                             },
                             colors = if (replacing) {
@@ -259,11 +259,11 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                         scope.launch {
                             when (val check = controller.checkBackup(restoreBytes!!, restorePw.text)) {
                                 is RestoreCheck.Ready -> { summary = check; restoreMessage = null }
-                                RestoreCheck.WrongPassword -> restoreMessage = "Incorrect backup password, or the file was changed."
+                                RestoreCheck.WrongPassword -> restoreMessage = "The backup password is incorrect, or the file has been changed."
                                 RestoreCheck.NotABackup -> restoreMessage = "That file isn't a Project Vault backup."
-                                RestoreCheck.Damaged -> restoreMessage = "The backup file is damaged."
-                                RestoreCheck.NewerVersion -> restoreMessage = "This backup was made by a newer version of Project Vault. Update the app."
-                                RestoreCheck.OutOfMemory -> restoreMessage = "Your phone ran short of memory. Close other apps and try again."
+                                RestoreCheck.Damaged -> restoreMessage = "This backup file is damaged and can't be opened."
+                                RestoreCheck.NewerVersion -> restoreMessage = "This backup was made by a newer version of Project Vault. Please update the app to restore it."
+                                RestoreCheck.OutOfMemory -> restoreMessage = "Your phone is low on memory. Close some other apps and try again."
                             }
                             restorePw.clearText()
                             working = false
@@ -308,7 +308,7 @@ private fun locationName(uri: Uri): String = when (uri.authority) {
     "com.android.externalstorage.documents" -> "this phone's storage"
     "com.google.android.apps.docs.storage" -> "Google Drive"
     "com.android.providers.media.documents" -> "this phone's media storage"
-    else -> if (uri.scheme == "file") "this phone's storage" else "the location you chose (${uri.authority})"
+    else -> if (uri.scheme == "file") "this phone's storage" else "the location you chose"
 }
 
 private fun deleteQuietly(context: android.content.Context, uri: Uri) {
@@ -340,15 +340,15 @@ private suspend fun saveBackupToDownloads(
             "Backup saved and checked. It's in your Download folder, called \"${displayName(context, uri)}\". " +
                 "To find it, open your Files app. " + BACKUP_SAFETY_TIP
         } else {
-            "Couldn't save the backup to this phone. Try \"Choose where to save\" below."
+            "The backup couldn't be saved to this phone. Please try \"Choose where to save…\" below."
         }
     }
-    BackupOutcome.SameAsMaster -> "Use a different password from your master password."
+    BackupOutcome.SameAsMaster -> "Your backup password must be different from your master password."
     is BackupOutcome.Weak -> outcome.reasons.firstOrNull() ?: "Choose a stronger backup password."
     is BackupOutcome.Rejected ->
         if (outcome.reason == PasswordPolicyException.Reason.TOO_SHORT) "Use at least ${PasswordPolicy.MIN_LENGTH} characters."
         else "That password is too long."
-    BackupOutcome.OutOfMemory -> "Your phone ran short of memory. Close other apps and try again."
+    BackupOutcome.OutOfMemory -> "Your phone is low on memory. Close some other apps and try again."
     BackupOutcome.Locked -> "Your vault locked before the backup was made. Unlock the app and try again. It only takes a moment."
     BackupOutcome.Empty -> EMPTY_VAULT_MESSAGE
 }

@@ -21,7 +21,7 @@ fun Reason.explanation(): String = when (this) {
     Reason.SYSTEM_NOT_VERIFIED ->
         "This phone is running modified or unverified system software, so it can't be trusted to keep your codes private."
     else ->
-        "Project Vault couldn't confirm that this phone's software is genuine and unmodified (its security chip gave no valid proof)."
+        "Project Vault couldn't confirm that this phone's software is genuine and unmodified (the phone's security chip didn't provide valid proof)."
 }
 
 /** Release builds only. Shows why, keeps everything intact, and offers a re-check. No way into the vault. */
@@ -34,7 +34,7 @@ fun BlockedScreen(reason: Reason, onCheckAgain: () -> Unit) {
         ) {
             Text("Project Vault can't open on this phone", style = MaterialTheme.typography.headlineMedium)
             Text(reason.explanation())
-            Text("Your vault has not been deleted. It stays encrypted on this phone.", style = MaterialTheme.typography.titleMedium)
+            Text("Your vault hasn't been deleted. It's still safely encrypted on this phone.", style = MaterialTheme.typography.titleMedium)
             Text("Project Vault will open again once the phone runs its official software with a locked bootloader. You can also restore a backup on another phone.")
             OutlinedButton(onClick = onCheckAgain) { Text("Check again") }
         }

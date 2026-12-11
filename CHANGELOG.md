@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-rc8 (2026-12-11): tester fixes and clearer wording
 - Fixed (tester report): restoring into an empty vault warned "This will replace your current 0 accounts".
   The warning and the red "Replace my accounts" button now appear only when accounts would be replaced.
 - Fixed (tester report): after too many wrong passwords, closing and reopening the app hid the wait timer
@@ -13,6 +13,9 @@
 - Auto-lock is now set only in the Security centre (it appeared in both Settings and the Security centre).
 - Spelling and grammar pass over every message in the app (for example "Locks 1 minute after you leave the
   app", "A few random words work well", clearer delete-account and erase-vault warnings).
+- Full wording review (86 approved changes): plainer, more consistent text on every screen, "fingerprint
+  unlock" used throughout, less jargon in the security screens, and the wait timer now says "1 second" and
+  "1 minute" instead of "1 seconds" and "1 minutes".
 
 ## 1.0.0-rc7 (2026-12-11): reliable backups
 - Fixed: on some phones (seen on a OnePlus with ColorOS) creating a backup did nothing, with no file and no

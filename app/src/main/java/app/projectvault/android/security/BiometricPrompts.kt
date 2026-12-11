@@ -25,7 +25,7 @@ fun Context.findFragmentActivity(): FragmentActivity {
 /**
  * Shows the system biometric prompt bound to [cipher] (a CryptoObject), so the Keystore only
  * releases the key for that one operation after a real strong-biometric match (ARCHITECTURE §3.4).
- * [onError] gets null when the user simply cancelled or chose "Use password".
+ * [onError] gets null when the user simply cancelled or chose "Use master password".
  */
 fun showBiometricPrompt(
     activity: FragmentActivity,
@@ -41,7 +41,7 @@ fun showBiometricPrompt(
         object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 val authorised = result.cryptoObject?.cipher
-                if (authorised != null) onSuccess(authorised) else onError("Biometric check didn't return a key. Use your password.")
+                if (authorised != null) onSuccess(authorised) else onError("Fingerprint unlock didn't work this time. Please use your master password.")
             }
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -56,7 +56,7 @@ fun showBiometricPrompt(
         .setTitle(title)
         .setSubtitle(subtitle)
         .setAllowedAuthenticators(BIOMETRIC_STRONG)
-        .setNegativeButtonText("Use password")
+        .setNegativeButtonText("Use master password")
         .setConfirmationRequired(false)
         .build()
     prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))

@@ -44,9 +44,9 @@ object PasswordStrength {
         if (length < PasswordPolicy.MIN_LENGTH) reasons += "Use at least ${PasswordPolicy.MIN_LENGTH} characters."
         if (length > PasswordPolicy.MAX_LENGTH) reasons += "That password is too long."
         val patterned = isTrivialPattern(p)
-        if (patterned) reasons += "This is too simple or repetitive. Mix in more variety, or use a few random words."
+        if (patterned) reasons += "This password is too simple or repetitive. Add more variety, or use a few random words."
         val common = length >= PasswordPolicy.MIN_LENGTH && isCommon(p)
-        if (common) reasons += "This is a commonly used password that attackers try first. Choose something unique."
+        if (common) reasons += "This is a common password that attackers try first. Please choose something unique."
 
         val strength = score(p, length, patterned || common)
         // Hard block: below the length floor, a known-common password, or a trivial pattern.

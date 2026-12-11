@@ -26,10 +26,10 @@ import kotlinx.serialization.json.intOrNull
 enum class ImportFormat(val label: String) { GOOGLE_AUTHENTICATOR("Google Authenticator"), AEGIS("Aegis"), TWOFAS("2FAS") }
 
 enum class SkipReason(val userMessage: String) {
-    NOT_TOTP("not a time-based code (e.g. counter-based or Steam), which Project Vault doesn't support"),
+    NOT_TOTP("Project Vault only supports time-based codes (this is a counter-based or Steam code)"),
     UNSUPPORTED_SETTINGS("uses settings Project Vault doesn't support (algorithm, code length or time period)"),
-    INVALID_SECRET("its secret key is missing or invalid"),
-    INVALID_NAME("its name is missing, too long or has hidden characters"),
+    INVALID_SECRET("the secret key is missing or invalid"),
+    INVALID_NAME("the name is missing, too long or contains hidden characters"),
 }
 
 class SkippedEntry(val label: String, val reason: SkipReason)

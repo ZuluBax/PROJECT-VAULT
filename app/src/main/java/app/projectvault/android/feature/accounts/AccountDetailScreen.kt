@@ -95,7 +95,7 @@ fun AccountDetailScreen(controller: VaultController, accountId: String, onBack: 
             }, modifier = Modifier.testTag("save-account")) { Text("Save changes") }
 
             HorizontalDivider()
-            Text("Order in the list (${index + 1} of ${accounts.size})", style = MaterialTheme.typography.titleSmall)
+            Text("Position in list (${index + 1} of ${accounts.size})", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(enabled = index > 0, onClick = { scope.launch { controller.moveAccount(accountId, index - 1) } }) { Text("Move up") }
                 OutlinedButton(enabled = index < accounts.size - 1, onClick = { scope.launch { controller.moveAccount(accountId, index + 1) } }) { Text("Move down") }
@@ -127,7 +127,7 @@ fun AccountDetailScreen(controller: VaultController, accountId: String, onBack: 
                     Text("Delete", color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep it") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep account") } },
         )
     }
 }
