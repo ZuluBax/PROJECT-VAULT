@@ -65,7 +65,7 @@ class BackupRestoreFlowTest {
         // local file. (The primary "Save backup to this phone" button writes to real Downloads via MediaStore.)
         rule.onNodeWithTag("create-backup-elsewhere").performScrollTo().performClick()
         rule.waitUntil(30_000) {
-            rule.onAllNodes(androidx.compose.ui.test.hasText("Backup saved and checked as \"test-backup.pvbak\" in this phone's storage.", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            rule.onAllNodes(androidx.compose.ui.test.hasText("Backup saved and checked. It's in this phone's storage, called \"test-backup.pvbak\".", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
     }
 

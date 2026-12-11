@@ -51,7 +51,7 @@ class DownloadsBackupTest {
             rule.onNodeWithTag("export-message").fetchSemanticsNode()
                 .config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString(" ") { it.text }
         }.getOrDefault("")
-        assertTrue("backup message was: <<$msg>>", msg.contains("in Downloads on this phone"))
+        assertTrue("backup message was: <<$msg>>", msg.contains("Backup saved and checked. It's in your Download folder, called \"project-vault-backup-"))
 
         // The file really exists in Downloads and is a valid Project Vault backup (magic header), not an empty stub.
         val context = InstrumentationRegistry.getInstrumentation().targetContext

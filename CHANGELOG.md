@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Clearer wording in the "backup saved" message (feedback from a tester): it now says "Backup saved and
+  checked. It's in your Download folder, called …" and explains where to keep the file and its password.
+
 ## 1.0.0-rc7 (2026-12-11): reliable backups
 - Fixed: on some phones (seen on a OnePlus with ColorOS) creating a backup did nothing, with no file and no
   message. The vault could lock while the file picker was open, and the save then failed silently.

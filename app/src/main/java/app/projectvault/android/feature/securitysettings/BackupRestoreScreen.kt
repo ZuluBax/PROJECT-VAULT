@@ -96,8 +96,8 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
                         lastBackup = preferences.lastBackupAt
                         backupPw.clearText(); backupConfirm.clearText()
                         // Say exactly where it went: the picker can open on Drive, Recent, etc., not just Downloads.
-                        "Backup saved and checked as \"${displayName(context, uri)}\" in ${locationName(uri)}. " +
-                            "Keep the file and its password safe, and separately. When you can, test it by restoring on a spare phone."
+                        "Backup saved and checked. It's in ${locationName(uri)}, called \"${displayName(context, uri)}\". " +
+                            BACKUP_SAFETY_TIP
                     } else {
                         "Couldn't save or check the backup file. Try another location."
                     }
@@ -323,9 +323,8 @@ private suspend fun saveBackupToDownloads(
         if (uri != null && controller.verifyBackup(outcome.bytes, password)) {
             controller.markBackedUp()
             onSaved()
-            "Backup saved and checked as \"${displayName(context, uri)}\" in Downloads on this phone. " +
-                "Open your Files app and look in the Download folder. Keep the file and its password safe, and " +
-                "separately. When you can, test it by restoring on a spare phone."
+            "Backup saved and checked. It's in your Download folder, called \"${displayName(context, uri)}\". " +
+                "To find it, open your Files app. " + BACKUP_SAFETY_TIP
         } else {
             "Couldn't save the backup to this phone. Try \"Save somewhere else\" below."
         }
@@ -340,6 +339,9 @@ private suspend fun saveBackupToDownloads(
     BackupOutcome.Empty -> EMPTY_VAULT_MESSAGE
 }
 
+private const val BACKUP_SAFETY_TIP =
+    "Keep the file and its password safe, and store them in different places. " +
+        "When you can, test the backup by restoring it on a spare phone."
 private const val EMPTY_VAULT_MESSAGE = "There's nothing to back up yet. Add an account first."
 
 /**
