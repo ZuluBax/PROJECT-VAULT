@@ -1,5 +1,7 @@
 package app.projectvault.android.feature.securitysettings
 
+import app.projectvault.android.ui.components.announceWhenShown
+import app.projectvault.android.ui.components.screenHeading
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
@@ -158,7 +160,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Backup & restore", style = MaterialTheme.typography.headlineMedium)
+            Text("Backup & restore", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             Text(
                 if (lastBackup == 0L) "No backup yet." else "Last backup: ${DateFormat.getDateTimeInstance().format(Date(lastBackup * 1000))}",
                 style = MaterialTheme.typography.bodyMedium,
@@ -169,7 +171,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
             PasswordField(backupPw, "Backup password", "backup-password")
             PasswordStrengthMeter(backupPw.text)
             PasswordField(backupConfirm, "Confirm password", "backup-confirm")
-            exportMessage?.let { Text(it, modifier = Modifier.testTag("export-message")) }
+            exportMessage?.let { Text(it, modifier = Modifier.testTag("export-message").announceWhenShown()) }
             if (working) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(); Text("Encrypting and checking your backup…")
@@ -217,7 +219,7 @@ fun BackupRestoreScreen(controller: VaultController, preferences: AppPreferences
             HorizontalDivider()
             Text("Restore from a backup", style = MaterialTheme.typography.titleMedium)
             Text("Restoring replaces every account in this vault with the ones in the backup. Your master password and fingerprint setting stay the same.")
-            restoreMessage?.let { Text(it, modifier = Modifier.testTag("restore-message")) }
+            restoreMessage?.let { Text(it, modifier = Modifier.testTag("restore-message").announceWhenShown()) }
             val s = summary
             when {
                 s != null -> {

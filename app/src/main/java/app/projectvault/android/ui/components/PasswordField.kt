@@ -1,5 +1,7 @@
 package app.projectvault.android.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -28,7 +30,11 @@ fun PasswordField(state: TextFieldState, label: String, tag: String, modifier: M
         label = { Text(label) },
         textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-        trailingIcon = { TextButton(onClick = { visible = !visible }) { Text(if (visible) "Hide" else "Show") } },
+        trailingIcon = {
+            // Several password fields can be on one screen, so say which one this button belongs to.
+            val spoken = "${if (visible) "Hide" else "Show"} ${label.replaceFirstChar { it.lowercase() }}"
+            TextButton(onClick = { visible = !visible }, modifier = Modifier.semantics { contentDescription = spoken }) { Text(if (visible) "Hide" else "Show") }
+        },
         modifier = modifier.fillMaxWidth().testTag(tag),
     )
 }

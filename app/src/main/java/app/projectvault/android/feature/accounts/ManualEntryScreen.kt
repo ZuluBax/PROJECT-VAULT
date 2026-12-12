@@ -1,5 +1,9 @@
 package app.projectvault.android.feature.accounts
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.projectvault.android.ui.components.announceWhenShown
+import app.projectvault.android.ui.components.screenHeading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +44,7 @@ fun ManualEntryScreen(viewModel: ManualEntryViewModel, onSaved: () -> Unit, onBa
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Enter setup key", style = MaterialTheme.typography.headlineMedium)
+            Text("Enter setup key", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             if (preview != null) {
                 AccountPreviewCard(preview, onSave = { viewModel.save(onSaved) }, onCancel = viewModel::editAgain)
                 return@Column
@@ -103,7 +107,12 @@ private fun SecretField(state: TextFieldState) {
             autoCorrectEnabled = false,
             capitalization = KeyboardCapitalization.Characters,
         ),
-        trailingIcon = { TextButton(onClick = { visible = !visible }) { Text(if (visible) "Hide" else "Show") } },
+        trailingIcon = {
+            TextButton(
+                onClick = { visible = !visible },
+                modifier = Modifier.semantics { contentDescription = if (visible) "Hide setup key" else "Show setup key" },
+            ) { Text(if (visible) "Hide" else "Show") }
+        },
         modifier = Modifier.fillMaxWidth().testTag("secret"),
     )
 }
@@ -117,5 +126,5 @@ private fun NameErrors(errors: List<ProvisioningError>) = ErrorText(
 
 @Composable
 private fun ErrorText(errors: List<ProvisioningError>) {
-    errors.forEach { Text(it.userMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    errors.forEach { Text(it.userMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.announceWhenShown()) }
 }

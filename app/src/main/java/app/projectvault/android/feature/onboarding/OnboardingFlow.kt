@@ -1,5 +1,7 @@
 package app.projectvault.android.feature.onboarding
 
+import app.projectvault.android.ui.components.announceWhenShown
+import app.projectvault.android.ui.components.screenHeading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,7 +65,7 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
         ) {
             when (step) {
                 Step.WELCOME -> {
-                    Text("Welcome", style = MaterialTheme.typography.headlineMedium)
+                    Text("Welcome", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
                     Text("Project Vault keeps your two-factor codes on this phone only, encrypted with a master password you choose.")
                     Text("• No account, no cloud, no ads, no tracking. The app has no internet access at all.")
                     Text("• Your codes are hidden until you choose to show one.")
@@ -72,12 +74,12 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     Button(onClick = { step = Step.PASSWORD }) { Text("Continue") }
                 }
                 Step.PASSWORD -> {
-                    Text("Create your master password", style = MaterialTheme.typography.headlineMedium)
+                    Text("Create your master password", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
                     Text("At least ${PasswordPolicy.MIN_LENGTH} characters. A short sentence or a few random words are strong and easier to remember than symbols.")
                     PasswordField(password, "Master password", "new-password")
                     PasswordStrengthMeter(password.text)
                     PasswordField(confirm, "Confirm password", "confirm-password")
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announceWhenShown()) }
                     Button(onClick = {
                         val p = password.text.toString()
                         error = when {
@@ -90,7 +92,7 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     }, modifier = Modifier.testTag("password-continue")) { Text("Continue") }
                 }
                 Step.WARNING -> {
-                    Text("Before you start", style = MaterialTheme.typography.headlineMedium)
+                    Text("Before you start", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
                     Text("If you forget your master password, nobody can open your vault, not even you or the developer. That's what keeps it safe.")
                     Text("Protect yourself: once you've added accounts, make an encrypted backup (Security → Backup & restore), and keep your websites' recovery codes somewhere safe.")
                     // The whole row (box and label) toggles, as on most forms: a bigger target, one spoken control.
@@ -101,7 +103,7 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                         Checkbox(checked = understood, onCheckedChange = null)
                         Text("I understand that my master password can't be recovered.")
                     }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announceWhenShown()) }
                     if (working) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator()
@@ -127,9 +129,9 @@ fun OnboardingFlow(controller: VaultController, onCreationStarted: () -> Unit, o
                     }
                 }
                 Step.BIOMETRIC -> {
-                    Text("Unlock with fingerprint?", style = MaterialTheme.typography.headlineMedium)
+                    Text("Unlock with fingerprint?", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
                     Text("Your fingerprint or face can unlock the vault, using a key locked inside your phone's security chip. Your master password always works too, and you can change this later in Security.")
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announceWhenShown()) }
                     Button(onClick = {
                         val cipher = controller.startBiometricEnrolment()
                         if (cipher == null) { error = "Fingerprint unlock couldn't be set up on this phone."; return@Button }

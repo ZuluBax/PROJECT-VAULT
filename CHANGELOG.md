@@ -3,6 +3,15 @@
 Versions 1.0.0-rc1 to 1.0.0-rc8 below were development builds that were wrongly labelled "release candidate".
 From 0.9.0-beta.1 the app uses beta versions until it is genuinely ready for the public.
 
+## Unreleased: TalkBack pass (2026-12-12)
+- Screen readers: "Show code", "Hide code", "Copy code" and "Manage" now say which account they belong to.
+- Screen readers: the code is no longer re-read every second. Only a new code is announced, and the countdown
+  is read once, in full words.
+- Screen readers: each password field's Show button says which password it reveals. Screen titles are headings.
+- Screen readers: errors (wrong password, failed backup or restore, bad setup key) are now spoken when they appear.
+- Checked from the accessibility tree by new on-device tests (ScreenReaderTest). Not yet listened to on a real
+  phone with TalkBack on.
+
 ## 0.9.0-beta.1 (2026-12-11): renamed to beta
 - Same app as 1.0.0-rc8, renamed to show that Project Vault is still in development. Installs over any earlier
   build and keeps your accounts.

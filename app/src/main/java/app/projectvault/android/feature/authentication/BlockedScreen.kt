@@ -1,5 +1,6 @@
 package app.projectvault.android.feature.authentication
 
+import app.projectvault.android.ui.components.screenHeading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,7 +33,7 @@ fun BlockedScreen(reason: Reason, onCheckAgain: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("Project Vault can't open on this phone", style = MaterialTheme.typography.headlineMedium)
+            Text("Project Vault can't open on this phone", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             Text(reason.explanation())
             Text("Your vault hasn't been deleted. It's still safely encrypted on this phone.", style = MaterialTheme.typography.titleMedium)
             Text("Project Vault will open again once the phone runs its official software with a locked bootloader. You can also restore a backup on another phone.")

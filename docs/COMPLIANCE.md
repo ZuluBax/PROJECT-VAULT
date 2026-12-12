@@ -16,12 +16,12 @@ Google Play release later (UK first). Free, no sales, no accounts, collects no p
 | 8 | Analytics | OK | None. Build gate blocks the INTERNET permission, so none can be added by accident. |
 | 9 | Third-party embeds/SDKs | OK | No data-collecting SDKs. ML Kit deliberately rejected because it collects usage data (ADR 0005). |
 | 10 | ICO fee | N/A now | Personal, non-business project processing no one else's data. Re-check (ico.org.uk/fee) if it becomes a business. |
-| 11 | Accessibility (WCAG 2.2 AA) | Partly | Spoken labels on every tappable element (test, mutation-checked), digit-by-digit code reading, 48 dp targets (Compose), text resizes with system font, works in light/dark. **Open:** hands-on TalkBack pass on the Pixel; large-font (200%) layout check. |
+| 11 | Accessibility (WCAG 2.2 AA) | Partly | Spoken labels on every tappable element (test, mutation-checked), digit-by-digit code reading, 48 dp targets (Compose), text resizes with system font, works in light/dark. Screen-reader pass 2026-12-12 (code audit): repeated buttons name their account, code announced once, headings, spoken errors (ScreenReaderTest). **Open:** listening on the Pixel with TalkBack on; large-font (200%) layout check. |
 | 12 | Alt text / labels | OK | Letter icons are decorative (hidden from screen readers; the name is read). Colour swatches have names ("Teal, selected"). |
 | 13 | Colour contrast | OK | `ContrastTest`: all theme text pairs and 8 icon colours ≥ 4.5:1 (WCAG formula, checked against known values). |
 | 14 | Keyboard/forms | Partly | Labelled fields, errors in text next to fields, whole-row checkbox toggle (fixed Phase 7), password keyboards. **Open:** external-keyboard navigation not tested. |
 | 15 | Clear labels | OK | Buttons say what they do ("Create backup file", "Replace my accounts", "Delete account"). |
-| 16 | Accessibility testing | Partly | Automated: own label/target checks on 10 screens. Google ATF tried and removed (missed planted faults). Manual TalkBack: still to do. |
+| 16 | Accessibility testing | Partly | Automated: own label/target checks on 10 screens. Google ATF tried and removed (missed planted faults). ScreenReaderTest (2026-12-12) checks the accessibility tree. Listening with TalkBack on a real phone: still to do. |
 | 17 | Fake reviews | N/A | None. |
 | 18 | Unsupported claims | OK | In-app and README claims are factual and tested (offline, encrypted, no tracking). Avoided: "unhackable", "military-grade", "certified". Store listing must keep to tested facts. |
 | 19 | Business details | Open (before Play) | Google Play shows developer name, email and (for some accounts) address. Owner decision. |

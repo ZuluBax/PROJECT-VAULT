@@ -1,5 +1,6 @@
 package app.projectvault.android.feature.securitysettings
 
+import app.projectvault.android.ui.components.screenHeading
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.view.WindowManager
@@ -64,7 +65,7 @@ fun SecurityReportScreen(container: AppContainer, onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Security report", style = MaterialTheme.typography.headlineMedium)
+            Text("Security report", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             Text("$good of ${items.size} checks look good", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("report-summary"))
             items.forEach { item ->
                 val (mark, word) = when (item.level) {

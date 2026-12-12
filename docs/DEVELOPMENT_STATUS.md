@@ -58,7 +58,7 @@ The Pixel now holds the owner's real install: app UI tests run on emulators only
 2. ~~Phase 4 vault-header check~~ **Done:** both slots present.
 3. ~~Camera scan~~ **Done (owner, 2026-12-10):** codes matched another authenticator.
 4. ~~Cross-device restore~~ **Done:** Pixel → Android 10 emulator, all accounts and codes correct.
-5. TalkBack hands-on pass: **after the trial** (owner's decision, 2026-12-10).
+5. TalkBack pass: **code audit and fixes done 2026-12-12** (6 problems fixed, 6 new on-device tests, 52/52 pass on the API 37 emulator; unreleased). **Still to do:** the owner (or a TalkBack user) listens on the Pixel once the next beta is installed. TalkBack could not be driven by adb on the emulator (swipes and key shortcuts did not move its focus), so spoken order and the camera screen are unverified.
 6. ~~Install the signed release~~ **Done:** 1.0.0-rc1 on the Pixel. Next: the owner's trial (RELEASE.md §4).
 7. ~~Enrolment invalidation on real hardware~~ **Done (owner):** reset explained, password unlock worked.
 8. Back up the signing key folder `~/.config/projectvault-signing/` somewhere offline and private.

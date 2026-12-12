@@ -1,5 +1,7 @@
 package app.projectvault.android.feature.qrscanner
 
+import app.projectvault.android.ui.components.announceWhenShown
+import app.projectvault.android.ui.components.screenHeading
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -65,7 +67,7 @@ fun QrScannerScreen(repository: AccountRepository, onSaved: () -> Unit, onManual
 
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Scan QR code", style = MaterialTheme.typography.headlineMedium)
+            Text("Scan QR code", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             val data = found
             when {
                 data != null -> AccountPreviewCard(
@@ -94,7 +96,7 @@ fun QrScannerScreen(repository: AccountRepository, onSaved: () -> Unit, onManual
                             }
                         }
                     }
-                    problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    problem?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announceWhenShown()) }
                     OutlinedButton(onClick = onManualEntry) { Text("Enter setup key manually") }
                 }
             }

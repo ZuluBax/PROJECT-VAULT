@@ -1,5 +1,7 @@
 package app.projectvault.android.feature.authentication
 
+import app.projectvault.android.ui.components.announceWhenShown
+import app.projectvault.android.ui.components.screenHeading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -89,7 +91,7 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
 
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Project Vault", style = MaterialTheme.typography.headlineMedium)
+            Text("Project Vault", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             Text("Locked", style = MaterialTheme.typography.titleMedium)
             if (state.biometricWasReset) {
                 Text("Fingerprint unlock was reset because your phone's fingerprints or screen lock changed. Unlock with your master password.")
@@ -104,11 +106,11 @@ fun UnlockScreen(controller: VaultController, state: VaultState.Locked) {
                 )
             }
             PasswordField(password, "Master password", "unlock-password")
-            message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("unlock-message")) }
+            message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("unlock-message").announceWhenShown()) }
             if (waitSeconds > 0) {
                 Text(
                     "Too many wrong attempts. Try again in ${formatWait(waitSeconds)}.",
-                    modifier = Modifier.testTag("unlock-wait"),
+                    modifier = Modifier.testTag("unlock-wait").announceWhenShown(),
                 )
             }
             if (working) {

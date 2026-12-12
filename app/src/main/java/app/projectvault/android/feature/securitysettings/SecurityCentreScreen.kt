@@ -1,5 +1,6 @@
 package app.projectvault.android.feature.securitysettings
 
+import app.projectvault.android.ui.components.screenHeading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,7 +69,7 @@ fun SecurityCentreScreen(controller: VaultController, preferences: AppPreference
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Security", style = MaterialTheme.typography.headlineMedium)
+            Text("Security", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             Button(onClick = onReport, modifier = Modifier.testTag("open-report")) { Text("Security report") }
             Button(onClick = onBackupRestore, modifier = Modifier.testTag("open-backup")) { Text("Backup & restore") }
             HorizontalDivider()

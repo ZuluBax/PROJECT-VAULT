@@ -1,5 +1,8 @@
 package app.projectvault.android.feature.dashboard
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import app.projectvault.android.ui.components.screenHeading
+import app.projectvault.android.ui.components.announceWhenShown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,7 +95,7 @@ fun DashboardScreen(
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Accounts", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                Text("Accounts", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f).screenHeading())
                 TextButton(onClick = onLock) { Text("Lock") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -171,7 +174,7 @@ private fun AccountRow(
                         Text(account.accountName, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                TextButton(onClick = onManage) { Text("Manage") }
+                TextButton(onClick = onManage, modifier = Modifier.semantics { contentDescription = "Manage ${account.displayTitle}" }) { Text("Manage") }
             }
             if (revealed) {
                 RevealedCode(account, now, secondsVisibleLeft, onCopy)
@@ -183,7 +186,10 @@ private fun AccountRow(
                 )
             }
             Row {
-                TextButton(onClick = onToggle) { Text(if (revealed) "Hide" else "Show code") }
+                TextButton(
+                    onClick = onToggle,
+                    modifier = Modifier.semantics { contentDescription = "${if (revealed) "Hide code" else "Show code"} for ${account.displayTitle}" },
+                ) { Text(if (revealed) "Hide" else "Show code") }
             }
         }
     }
@@ -197,7 +203,7 @@ private fun RevealedCode(account: Account, now: Long, secondsVisibleLeft: Long, 
     val counter = Totp.counterAt(now.coerceAtLeast(0), period)
     val code = remember(account.id, counter) { runCatching { cache.codeAt(account.totp, now) }.getOrNull() }
     if (code == null) {
-        Text("Can't show a code. Check that your phone's date and time are correct.", color = MaterialTheme.colorScheme.error)
+        Text("Can't show a code. Check that your phone's date and time are correct.", color = MaterialTheme.colorScheme.error, modifier = Modifier.announceWhenShown())
         return
     }
     val remaining = Totp.secondsRemaining(now, period)
@@ -209,15 +215,25 @@ private fun RevealedCode(account: Account, now: Long, secondsVisibleLeft: Long, 
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.weight(1f).semantics {
                 // Screen readers read digits one by one and announce changes.
-                contentDescription = "Code ${code.toList().joinToString(" ")}, changes in $remaining seconds"
+                contentDescription = "Code ${code.toList().joinToString(" ")}"
                 liveRegion = LiveRegionMode.Polite
             },
         )
-        OutlinedButton(onClick = { onCopy(code) }) { Text("Copy") }
+        OutlinedButton(
+            onClick = { onCopy(code) },
+            modifier = Modifier.semantics { contentDescription = "Copy code for ${account.displayTitle}" },
+        ) { Text("Copy") }
     }
     LinearProgressIndicator(
         progress = { remaining / period.toFloat() },
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "$remaining seconds until the code changes" },
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}, // the text below says the same, so read it once
     )
-    Text("Changes in $remaining s · hides in ${secondsVisibleLeft.coerceAtLeast(0)} s", style = MaterialTheme.typography.bodySmall)
+    val hidesIn = secondsVisibleLeft.coerceAtLeast(0)
+    Text(
+        "Changes in $remaining s · hides in $hidesIn s",
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.semantics { contentDescription = "Changes in ${spokenSeconds(remaining.toLong())}. Hides in ${spokenSeconds(hidesIn)}." },
+    )
 }
+
+private fun spokenSeconds(n: Long) = if (n == 1L) "1 second" else "$n seconds"

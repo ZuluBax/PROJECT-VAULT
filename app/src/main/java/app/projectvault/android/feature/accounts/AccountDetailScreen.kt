@@ -1,5 +1,7 @@
 package app.projectvault.android.feature.accounts
 
+import app.projectvault.android.ui.components.announceWhenShown
+import app.projectvault.android.ui.components.screenHeading
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,7 +71,7 @@ fun AccountDetailScreen(controller: VaultController, accountId: String, onBack: 
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Manage account", style = MaterialTheme.typography.headlineMedium)
+            Text("Manage account", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             OutlinedTextField(issuer, { issuer = it }, label = { Text("Service") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("edit-issuer"))
             OutlinedTextField(name, { name = it }, label = { Text("Account") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("edit-account"))
             Text("Icon colour", style = MaterialTheme.typography.titleSmall)
@@ -87,7 +89,7 @@ fun AccountDetailScreen(controller: VaultController, accountId: String, onBack: 
                     )
                 }
             }
-            message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announceWhenShown()) }
             Button(onClick = {
                 val errors = ProvisioningValidator.nameErrors(issuer.trim(), name.trim())
                 if (errors.isNotEmpty()) { message = errors.first().userMessage; return@Button }

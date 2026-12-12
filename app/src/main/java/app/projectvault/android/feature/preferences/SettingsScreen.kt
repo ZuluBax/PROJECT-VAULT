@@ -1,5 +1,6 @@
 package app.projectvault.android.feature.preferences
 
+import app.projectvault.android.ui.components.screenHeading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,7 +47,7 @@ fun SettingsScreen(preferences: AppPreferences, onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Settings", style = MaterialTheme.typography.headlineMedium)
+            Text("Settings", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
             Section("Appearance")
             Choices(ThemeMode.entries, theme, { it.label }) { preferences.setThemeMode(it) }
             Section("Show codes for")

@@ -1,5 +1,7 @@
 package app.projectvault.android.feature.importing
 
+import app.projectvault.android.ui.components.announceWhenShown
+import app.projectvault.android.ui.components.screenHeading
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -142,8 +144,8 @@ fun ImportScreen(controller: VaultController, onBackup: () -> Unit, onDone: () -
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Import from another app", style = MaterialTheme.typography.headlineMedium)
-            message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("import-message")) }
+            Text("Import from another app", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.screenHeading())
+            message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("import-message").announceWhenShown()) }
             when (mode) {
                 Mode.CHOOSE -> {
                     Text("Your accounts are read on this phone only. Nothing is uploaded.")
