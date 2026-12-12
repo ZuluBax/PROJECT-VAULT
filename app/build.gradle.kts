@@ -21,8 +21,8 @@ android {
         applicationId = "app.projectvault.android"
         minSdk = 29
         targetSdk = 37
-        versionCode = 10
-        versionName = "0.9.0-beta.1"
+        versionCode = 11
+        versionName = "0.9.0-beta.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

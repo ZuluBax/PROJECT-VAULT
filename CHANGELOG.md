@@ -3,7 +3,7 @@
 Versions 1.0.0-rc1 to 1.0.0-rc8 below were development builds that were wrongly labelled "release candidate".
 From 0.9.0-beta.1 the app uses beta versions until it is genuinely ready for the public.
 
-## Unreleased: TalkBack pass (2026-12-12)
+## 0.9.0-beta.2 (2026-12-12): TalkBack pass
 - Screen readers: "Show code", "Hide code", "Copy code" and "Manage" now say which account they belong to.
 - Screen readers: the code is no longer re-read every second. Only a new code is announced, and the countdown
   is read once, in full words.
