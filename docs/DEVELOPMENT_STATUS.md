@@ -8,7 +8,7 @@ the wrong-password wait vanished after reopening the app (UI only: attempts were
 "This will replace your current 0 accounts" on restore into an empty vault, the misleading "(cloud, SD card)"
 picker label, auto-lock appearing in both Settings and Security, plus an 86-item wording review (owner-approved,
 `plain-english-copy` skill). Tests: build, lint, JVM unit tests and 46/46 on-device tests (API 37 emulator).
-**Owner's Pixel updated rc7 → rc8 → 0.9.0-beta.1 (owner confirmed all accounts present) → 0.9.0-beta.2 (2026-12-12, over the top, same install; accounts not yet re-checked by the owner). Next: the trial user installs the latest beta and retests; the owner listens with TalkBack on the Pixel.**
+**Owner's Pixel updated rc7 → rc8 → 0.9.0-beta.1 (owner confirmed all accounts present) → 0.9.0-beta.2 (2026-12-12, over the top, same install; owner confirmed all accounts present). Next: the trial user installs the latest beta and retests; the owner listens with TalkBack on the Pixel.**
 
 ### rc7 (2026-12-11)
 **Released as 1.0.0-rc7 (GitHub pre-release v1.0.0-rc7, 2026-12-11).** **Owner's Pixel updated rc6 → rc7 over the top (2026-12-11): all accounts kept, and "Save backup to this phone" saved to Downloads (owner confirmed). Waiting on the trial user's OnePlus result.** A trial user on a OnePlus 15 / ColorOS 17
