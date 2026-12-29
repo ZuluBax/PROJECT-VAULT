@@ -56,3 +56,33 @@ This is a self-assessment, not a certification (spec §15).
 - End-to-end biometrics on Android 10 emulator (`scripts/e2e-biometric-emulator.sh`): setup, auto-lock, fingerprint unlock: pass. Enrolment invalidation: **not enforced by the emulator** (`scripts/e2e-biometric-invalidation-emulator.sh` reports it); app-side recovery tested by `BiometricRecoveryTest`.
 - Logcat search during a full run: 0 hits for secrets/passwords/otpauth. Backup: refused. Crafted intents: ignored. Release manifest: no INTERNET, not debuggable, backup off.
 - Pixel (2026-12-10): full suite, cross-device restore, signed release install, camera scan and real enrolment invalidation all verified. **Not done:** TalkBack pass (optional).
+
+## Framework alignment (ISO 27001 / SOC 2 / HIPAA), first pass 2026-12-29
+
+Built to align with ISO 27001, SOC 2 and HIPAA controls. **Not certified or audited** (this is a self-assessment, as above). HIPAA does not apply: no health data. Most controls are already met by the offline design, the threat model and the OWASP MASVS self-check. Policies: `docs/SECURITY_POLICIES.md`. Dated proof: `docs/evidence/`.
+
+| # | Control | Status | Evidence / notes |
+|---|---|---|---|
+| 1 | Least privilege and roles | OK | No network, no INTERNET permission (build gate); minimal manifest; backups refused by the system. |
+| 2 | Multi-factor authentication | Open: needs the user | MFA on GitHub, the Google account, and wherever the signing key is held. The app itself: master password plus optional strong biometrics. |
+| 3 | Session timeout | OK | Auto-lock with a grace window (300 s while the file picker is open); wrong-password wait persists across restarts. |
+| 4 | Access reviews | Open: needs the user | Who can publish releases and hold the signing key. Next due 2027-06-29. |
+| 5 | Unique IDs / traceability | N/A | One local user. |
+| 6 | Data classification | Done | All vault content = secret (THREAT_MODEL.md). |
+| 7 | Encryption in transit / at rest | OK | No transit; vault encrypted at rest (Argon2id + Keystore), encrypted backups (MASVS-STORAGE). |
+| 8 | Minimum necessary | OK | No telemetry; screens blocked from capture (`FLAG_SECURE`). |
+| 9 | Retention and deletion | OK | User-controlled; wipe and uninstall. |
+| 10 | Backups and restore tests | OK | Encrypted backup/restore feature, tested on device and by the owner on a real phone (restore kept all accounts, 2026-12-11/12). Signing key off-site copy: Open, needs the user. |
+| 11 | Change control | OK | Git, ADRs for decisions, lint, JVM and on-device tests, build gates (no INTERNET permission). No CI noted. |
+| 12 | Audit logging | N/A | Local app; logcat search shows no secrets (TESTING.md). |
+| 13 | Monitoring and alerting | N/A | No service. User reports via GitHub. |
+| 14 | Vulnerability management | Partly | OSV scan recorded 0 vulnerabilities (2026-12-10). Re-run before each release; re-run due now (see evidence). |
+| 15 | Incident response plan | Done | `docs/SECURITY_POLICIES.md` section 6: for a flaw in the app, publish a fixed release and a notice on GitHub; no user data is held by the author. |
+| 16 | Continuity / disaster recovery | Partly | Rebuild from source; the **signing key** is the single point of failure (lost key = users cannot update over the top). Confirm an encrypted off-site copy. |
+| 17 | Clean builds | OK | Gradle build, pinned dependencies, release script. |
+| 18 | Risk register | Done | `docs/THREAT_MODEL.md` (R1-R24) plus accepted risks above. |
+| 19 | Vendor review | OK | No runtime vendors. |
+| 20 | Asset inventory | Done | Source repo, signing key, release builds, GitHub account. |
+| 21 | Written policies | Done | `docs/SECURITY_POLICIES.md`. |
+| 22 | Device hygiene | Open: needs the user | Disk encryption and screen lock on the dev PC; signing key never in Drive. |
+| 23 | Physical | N/A | No hosted hardware. |
